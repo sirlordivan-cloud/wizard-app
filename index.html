@@ -1,0 +1,3297 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ivan's Tavern - Retro Pixel-Art Fortune Teller</title>
+  <!-- SEO & Social Meta Tags -->
+  <meta name="description"
+    content="Step into a 90s classic adventure game. Get hilariously specific retro predictions from Ivan, the chunky, expressive pixel-art wizard!">
+  <meta name="keywords"
+    content="wizard, fortune teller, crystal ball, pixel art, monkey island, lucasarts, retro games, 16bit, javascript, ivan">
+
+  <!-- Google Fonts for Retro Pixel Aesthetic & Sharp Readability -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&family=Outfit:wght@400;600;800&display=swap"
+    rel="stylesheet">
+
+  <!-- Tailwind CSS v4 via Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* 16-bit Classic Retro Adventure Game Styling - Single Screen Viewport Cabinet */
+    body {
+      font-family: 'Outfit', sans-serif;
+      background-color: #0c0705;
+      color: #eae5d8;
+      image-rendering: pixelated;
+      height: 100vh;
+      overflow: hidden;
+      /* Lock window scrollbar completely */
+      display: flex;
+      flex-col: col;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Stepped Pixel Headers */
+    .pixel-title {
+      font-family: 'Press Start 2P', monospace;
+      line-height: 1.3;
+      font-smooth: never;
+      -webkit-font-smoothing: none;
+    }
+
+    /* Retro Font for Dialogues */
+    .retro-dialogue-font {
+      font-family: 'VT323', monospace;
+      font-size: 22px;
+    }
+
+    /* Game Cabinet Frame (LucasArts style) */
+    .cabinet-frame {
+      border: 10px solid #2e1a0c;
+      outline: 5px solid #4a2e1b;
+      box-shadow:
+        0 15px 30px rgba(0, 0, 0, 0.8),
+        inset 0 0 20px rgba(0, 0, 0, 0.9);
+      background-color: #140e0b;
+      image-rendering: pixelated;
+    }
+
+    /* Bevel separators inside the cabinet */
+    .cabinet-bevel-y {
+      border-right: 4px solid #2e1a0c;
+      outline: 2px solid #4a2e1b;
+    }
+
+    /* Ambient firelight flickering in the inn */
+    .inn-glow {
+      background: radial-gradient(circle at bottom, rgba(217, 119, 6, 0.08) 0%, transparent 70%);
+      animation: inn-flicker 5s infinite alternate;
+      pointer-events: none;
+    }
+
+    @keyframes inn-flicker {
+
+      0%,
+      100% {
+        opacity: 0.85;
+      }
+
+      40% {
+        opacity: 1;
+      }
+
+      75% {
+        opacity: 0.9;
+      }
+    }
+
+    /* Stepped, pixelated floating animation */
+    .pixel-float {
+      animation: step-float 2.5s infinite steps(4);
+    }
+
+    @keyframes step-float {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-4px);
+      }
+    }
+
+    .pixel-shake {
+      animation: step-shake 0.12s infinite steps(2);
+    }
+
+    @keyframes step-shake {
+      0% {
+        transform: translate(2px, 1px) rotate(0.5deg);
+      }
+
+      100% {
+        transform: translate(-2px, -1px) rotate(-0.5deg);
+      }
+    }
+
+    /* Subdued CRT scanline overlay */
+    .scanlines {
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%,
+          rgba(0, 0, 0, 0.06) 50%);
+      background-size: 100% 4px;
+      pointer-events: none;
+    }
+
+    /* LucasArts Dialogue (positioned absolutely next to Ivan's hat) */
+    .dialogue-box {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      line-height: 1.5;
+      color: #fbbf24;
+      text-shadow: 2px 2px 0 #000;
+      animation: step-float 3s infinite steps(3);
+    }
+
+    /* Pixelated Crystal Ball */
+    .pixel-ball {
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #d8b4fe 20%, #8b5cf6 45%, #06b6d4 70%, #0c0705 100%);
+      box-shadow:
+        inset 0 6px 0 rgba(255, 255, 255, 0.3),
+        0 0 0 4px #1e1b4b,
+        0 0 20px 4px rgba(139, 92, 246, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    /* Interactive hover state for crystal ball container */
+    .crystal-ball-container {
+      transition: transform 0.3s ease;
+    }
+
+    .crystal-ball-container:hover {
+      transform: scale(1.03) translateY(-2px);
+    }
+
+    .crystal-ball-container:hover .pixel-ball:not(.predicting) {
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #f472b6 20%, #d946ef 45%, #8b5cf6 70%, #0c0705 100%);
+      box-shadow:
+        inset 0 6px 0 rgba(255, 255, 255, 0.4),
+        0 0 0 5px #4a1d96,
+        0 0 30px 8px rgba(168, 85, 247, 0.6);
+    }
+
+    /* Soft animated aura behind stand on hover */
+    .crystal-ball-container::before {
+      content: '';
+      position: absolute;
+      width: 120%;
+      height: 120%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.25) 0%, transparent 65%);
+      opacity: 0;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .crystal-ball-container:hover::before {
+      opacity: 1;
+      transform: scale(1.1);
+      animation: aura-glow-pulse 3s infinite ease-in-out;
+    }
+
+    @keyframes aura-glow-pulse {
+
+      0%,
+      100% {
+        transform: scale(1.05);
+        opacity: 0.7;
+      }
+
+      50% {
+        transform: scale(1.15);
+        opacity: 0.95;
+      }
+    }
+
+    /* Face reflection blending overlay */
+    #face-glow-reflection {
+      mix-blend-mode: overlay;
+      transition: opacity 0.3s ease;
+    }
+
+    #wizard-sprite.ball-hovered #face-glow-reflection {
+      opacity: 0.45;
+    }
+
+    /* Atmospheric Orb Prompt underneath stand */
+    .font-retro-prompt {
+      font-family: 'VT323', monospace;
+      font-size: 15px;
+      text-shadow: 0 0 6px rgba(168, 85, 247, 0.6);
+      letter-spacing: 0.12em;
+    }
+
+    .animate-pulse-shimmer {
+      animation: pulse-shimmer 2.2s infinite ease-in-out;
+    }
+
+    @keyframes pulse-shimmer {
+
+      0%,
+      100% {
+        opacity: 0.65;
+        text-shadow: 0 0 4px rgba(168, 85, 247, 0.3);
+        transform: scale(0.97);
+      }
+
+      50% {
+        opacity: 1.0;
+        text-shadow: 0 0 10px rgba(168, 85, 247, 0.85), 0 0 16px rgba(168, 85, 247, 0.3);
+        transform: scale(1.03);
+      }
+    }
+
+    /* Humorous Morality Meter custom bounce & glow animations */
+    .animate-bounce-slow {
+      animation: morality-bounce-slow 2s infinite steps(4);
+    }
+    .animate-bounce-slow-delayed {
+      animation: morality-bounce-slow 2s infinite steps(4) 1s;
+    }
+    @keyframes morality-bounce-slow {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-4px);
+      }
+    }
+    .morality-glow-active {
+      box-shadow: 0 0 15px rgba(168, 85, 247, 0.4), inset 0 0 8px rgba(168, 85, 247, 0.2);
+      border-color: #a855f7 !important;
+    }
+
+    .holy-aura-active {
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #fef08a 25%, #facc15 50%, #eab308 75%, #0c0705 100%) !important;
+      box-shadow:
+        inset 0 6px 0 rgba(255, 255, 255, 0.6),
+        0 0 0 5px #facc15,
+        0 0 45px 12px rgba(253, 224, 71, 0.85) !important;
+    }
+    .text-shadow-yellow {
+      text-shadow: 0 0 10px #facc15, 0 0 20px #eab308, 2px 2px 0 #000;
+    }
+
+    .pixel-ball.predicting {
+      animation: ball-shake-pixel 0.12s infinite alternate steps(2);
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #f472b6 25%, #d946ef 50%, #06b6d4 75%, #0c0705 100%);
+      box-shadow:
+        inset 0 6px 0 rgba(255, 255, 255, 0.5),
+        0 0 0 4px #701a75,
+        0 0 35px 10px rgba(217, 70, 239, 0.6);
+    }
+
+    @keyframes ball-shake-pixel {
+      0% {
+        transform: translate(2px, 1px);
+      }
+
+      100% {
+        transform: translate(-2px, -1px);
+      }
+    }
+
+    /* Sepia parchment cards - High Readability (No blur, high contrast) */
+    .parchment-scroll {
+      background-color: #fbf5e6;
+      border: 4px solid #4a2e1b;
+      box-shadow: inset 0 0 20px rgba(92, 64, 19, 0.1);
+      color: #2b160a;
+      height: 100%;
+      /* fill parent height perfectly */
+    }
+
+    .parchment-header {
+      border-bottom: 2px dashed rgba(74, 46, 27, 0.3);
+      color: #4a2e1b;
+    }
+
+    /* Clean inputs for sharp readability */
+    .retro-input {
+      background-color: #ffffff;
+      border: 2px dashed #6b432a;
+      color: #1c0e05;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .retro-input:focus {
+      background-color: #ffffff;
+      border-color: #a855f7;
+      border-style: solid;
+      box-shadow:
+        0 0 12px rgba(168, 85, 247, 0.4),
+        inset 0 0 4px rgba(168, 85, 247, 0.1);
+      outline: none;
+    }
+
+    /* Polish adventure buttons */
+    .cast-button {
+      background: linear-gradient(to right, #6b21a8, #be185d, #0369a1);
+      box-shadow: 0 3px 0 #3b0764, 0 4px 8px rgba(0, 0, 0, 0.4);
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .cast-button:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #3b0764, 0 2px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    .btn-secondary {
+      background-color: #f3eae0;
+      border: 2px solid #4a2e1b;
+      color: #4a2e1b;
+      box-shadow: 0 2px 0 #2a1608;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary:active {
+      transform: translateY(1.5px);
+      box-shadow: 0 0.5px 0 #2a1608;
+    }
+
+    /* Pixelated particles */
+    .pixel-spark {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      pointer-events: none;
+      image-rendering: pixelated;
+      animation: float-spark 1.8s steps(6) forwards;
+    }
+
+    @keyframes float-spark {
+      0% {
+        transform: translateY(0) scale(1);
+        opacity: 0;
+      }
+
+      10% {
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateY(-80px) scale(0.6);
+        opacity: 0;
+      }
+    }
+
+    /* Truncate multi-line helper to keep predictions tight */
+    .truncate-multiline {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.3;
+    }
+
+    /* Dynamic tracking eye transition */
+    #left-pupil,
+    #right-pupil {
+      transition: x 0.1s ease-out, y 0.1s ease-out, fill 0.2s ease;
+    }
+
+    #left-eye-white,
+    #right-eye-white {
+      transition: y 0.15s ease-out, height 0.15s ease-out;
+    }
+
+    /* Dramatic Prediction Backdrop and Rune Animations */
+    .animate-spin-slow {
+      animation: spin-rune 18s infinite linear;
+    }
+
+    .animate-spin-reverse {
+      animation: spin-rune-rev 12s infinite linear;
+    }
+
+    @keyframes spin-rune {
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes spin-rune-rev {
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(-360deg);
+      }
+    }
+
+    /* Glowing Magical Runes Orbit Ring Styling */
+    .magic-rune {
+      text-shadow: 0 0 10px currentColor, 0 0 18px currentColor;
+      font-smooth: never;
+      -webkit-font-smoothing: none;
+      filter: drop-shadow(0 0 4px currentColor);
+    }
+
+    @keyframes rune-pulse-a {
+
+      0%,
+      100% {
+        opacity: 0.2;
+        transform: scale(0.85);
+      }
+
+      50% {
+        opacity: 0.95;
+        transform: scale(1.15);
+      }
+    }
+
+    @keyframes rune-pulse-b {
+
+      0%,
+      100% {
+        opacity: 0.9;
+        transform: scale(1.1);
+      }
+
+      50% {
+        opacity: 0.25;
+        transform: scale(0.8);
+      }
+    }
+
+    .animate-rune-pulse-1 {
+      animation: rune-pulse-a 2.8s infinite ease-in-out;
+    }
+
+    .animate-rune-pulse-2 {
+      animation: rune-pulse-b 3.4s infinite ease-in-out;
+    }
+
+    .animate-rune-pulse-3 {
+      animation: rune-pulse-a 3.0s infinite ease-in-out;
+    }
+
+    .animate-rune-pulse-4 {
+      animation: rune-pulse-b 2.9s infinite ease-in-out;
+    }
+
+    /* Screen Flash Overlay styling */
+    #screen-flash {
+      mix-blend-mode: color-dodge;
+      transition: background-color 0.08s steps(2);
+    }
+
+    /* Particle sparks flowing up inside background */
+    .bg-spark {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      pointer-events: none;
+      image-rendering: pixelated;
+      animation: bg-spark-float 2.0s steps(8) forwards;
+      z-index: 1;
+    }
+
+    @keyframes bg-spark-float {
+      0% {
+        transform: translate(0, 100%) scale(1);
+        opacity: 0;
+      }
+
+      10% {
+        opacity: 0.8;
+      }
+
+      100% {
+        transform: translate(var(--dx, 0px), -140px) scale(0.3);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col justify-center items-center relative py-2 px-4 select-none">
+  <!-- Fullscreen Dramatic Magical Flash Overlay -->
+  <div id="screen-flash" class="fixed inset-0 bg-purple-500/0 pointer-events-none z-[9999]"></div>
+
+  <!-- Self-Contained Diagnostic Error Console Overlay -->
+  <div id="error-console"
+    class="hidden fixed top-0 left-0 right-0 bg-red-950/95 border-b border-red-500 text-red-100 p-4 z-[99999] text-xs font-mono select-text max-h-[200px] overflow-y-auto shadow-2xl">
+    <div class="max-w-4xl mx-auto flex justify-between items-start gap-4">
+      <div>
+        <strong class="text-sm text-red-400">⚠️ Mystical Portal Debug Alert:</strong>
+        <pre id="error-console-pre"
+          class="mt-2 p-2 bg-black/40 rounded border border-red-900/50 whitespace-pre-wrap text-red-300 overflow-x-auto"></pre>
+      </div>
+      <button onclick="document.getElementById('error-console').classList.add('hidden')"
+        class="px-3 py-1 bg-red-800 rounded hover:bg-red-700 font-sans cursor-pointer font-bold">Dismiss</button>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('error', function (e) {
+      const consoleDiv = document.getElementById('error-console');
+      const consolePre = document.getElementById('error-console-pre');
+      if (consoleDiv && consolePre) {
+        consoleDiv.classList.remove('hidden');
+        consolePre.textContent += '\nError: ' + e.message + ' at ' + (e.filename || 'inline') + ':' + e.lineno;
+      }
+    });
+  </script>
+
+  <!-- Subdued Scanlines & Ambient overlays -->
+  <div class="fixed inset-0 scanlines pointer-events-none z-40"></div>
+  <div class="fixed inset-0 inn-glow z-0"></div>
+
+  <!-- Twinkling Starfield Background Canvas -->
+  <canvas id="stars-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+  <!-- RETRO ARCADE VIEWPORT BOX (Stretches and scales dynamically, 100% scrollbar-free) -->
+  <div
+    class="w-[94vw] max-w-[1366px] h-[85vh] min-h-[520px] max-h-[850px] cabinet-frame flex flex-row relative z-10 overflow-hidden">
+
+    <!-- LEFT COMPARTMENT: The Wizard Booth (Width: 5/12, centers items vertically) -->
+    <div
+      class="w-5/12 h-full bg-[#17110e] flex flex-col items-center justify-between p-4 relative cabinet-bevel-y overflow-hidden select-none">
+
+      <!-- Holy Wizard Glow Easter Egg Overlay -->
+      <div id="holy-wizard-glow" class="absolute inset-0 bg-[radial-gradient(circle,rgba(253,224,71,0.25)_0%,transparent_70%)] opacity-0 pointer-events-none transition-opacity duration-[1000ms] z-0"></div>
+
+      <!-- Dramatic Magical Background Effects Container -->
+      <div id="magic-bg-effects"
+        class="absolute inset-0 pointer-events-none overflow-hidden opacity-0 transition-opacity duration-500 z-0">
+        <!-- Glowing Ambient Magical Aura -->
+        <div class="absolute inset-0 bg-gradient-to-t from-purple-950/30 via-indigo-950/40 to-transparent"></div>
+
+        <!-- Rotating Cosmic Summoning Circle -->
+        <div
+          class="absolute top-[38%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[180px] md:w-[240px] aspect-square opacity-20">
+          <svg class="w-full h-full text-purple-500 animate-spin-slow" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="1.5"
+              stroke-dasharray="8 6" />
+            <circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" stroke-width="0.8"
+              stroke-dasharray="2 3" />
+            <circle cx="50" cy="50" r="28" fill="none" stroke="currentColor" stroke-width="0.5" />
+            <path d="M 50 4 L 50 96 M 4 50 L 96 50 M 17.5 17.5 L 82.5 82.5 M 17.5 82.5 L 82.5 17.5"
+              stroke="currentColor" stroke-width="0.5" stroke-dasharray="2 4" />
+            <polygon points="50,20 76,65 24,65" fill="none" stroke="currentColor" stroke-width="1" />
+            <polygon points="50,80 76,35 24,35" fill="none" stroke="currentColor" stroke-width="1" />
+          </svg>
+        </div>
+
+        <div
+          class="absolute top-[38%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[220px] md:w-[290px] aspect-square opacity-15">
+          <svg class="w-full h-full text-blue-400 animate-spin-reverse" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="48" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="12 8" />
+            <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="0.5"
+              stroke-dasharray="4 4" />
+          </svg>
+        </div>
+
+        <!-- Glowing Floating Magical Runes Layer (Elder Futhark) -->
+        <div id="floating-runes-container"
+          class="absolute top-[38%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[200px] md:w-[260px] aspect-square pointer-events-none z-0 animate-spin-slow">
+          <div
+            class="absolute magic-rune text-purple-400 font-mono text-[14px] md:text-[18px] font-black animate-rune-pulse-1"
+            style="top: 4%; left: 45%;">ᛟ</div>
+          <div
+            class="absolute magic-rune text-blue-400 font-mono text-[14px] md:text-[18px] font-black animate-rune-pulse-2"
+            style="top: 20%; left: 82%;">ᚦ</div>
+          <div
+            class="absolute magic-rune text-cyan-400 font-mono text-[14px] md:text-[18px] font-black animate-rune-pulse-3"
+            style="top: 65%; left: 82%;">ᚨ</div>
+          <div
+            class="absolute magic-rune text-purple-400 font-mono text-[14px] md:text-[18px] font-black animate-rune-pulse-4"
+            style="top: 86%; left: 45%;">ᚲ</div>
+          <div
+            class="absolute magic-rune text-blue-400 font-mono text-[14px] md:text-[18px] font-black animate-rune-pulse-1"
+            style="top: 65%; left: 8%;">ᚷ</div>
+          <div
+            class="absolute magic-rune text-cyan-400 font-mono text-[14px] md:text-[18px] font-black animate-rune-pulse-2"
+            style="top: 20%; left: 8%;">ᛋ</div>
+        </div>
+
+        <!-- Thunder/Lightning Flash Overlay -->
+        <div id="lightning-overlay" class="absolute inset-0 bg-indigo-400/0 transition-colors duration-75"></div>
+
+        <!-- Energy Pulse Glow behind wizard -->
+        <div
+          class="absolute top-[38%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[160px] md:w-[200px] h-[160px] md:h-[200px] bg-purple-600/35 rounded-full blur-[40px] animate-pulse">
+        </div>
+
+        <!-- Retro Starfield Dust Storm -->
+        <div id="mystical-particles" class="absolute inset-0"></div>
+      </div>
+
+      <!-- Speech Dialog text (floated inside cabinet top) -->
+      <div id="wizard-speech"
+        class="dialogue-box text-center px-2.5 w-full min-h-[54px] flex items-center justify-center text-[10px] md:text-xs lg:text-sm uppercase text-shadow flex-shrink-0">
+        "WHO GOES THERE? ENTER THY DATA AND I SHALL DIVINE THY FATE!"
+      </div>
+
+      <!-- Layered Wizard & Crystal Ball (Centers dynamically within height) -->
+      <div class="relative w-full flex-grow flex flex-col items-center justify-center mt-1">
+
+        <!-- SVG Wizard (stepped pixel-art curves) - Dynamic viewport scaling -->
+        <div id="wizard-sprite"
+          class="w-[75%] max-w-[320px] aspect-square relative flex justify-center pixel-float z-10">
+          <svg id="wizard-svg" viewBox="0 0 200 200" class="w-full h-full">
+            <!-- Stone Arch Window -->
+            <path d="M 60,195 L 60,110 Q 100,50 140,110 L 140,195 Z" fill="#1c1917" stroke="#292524" stroke-width="6"
+              stroke-linejoin="bevel" />
+            <path d="M 60,110 C 80,75 120,75 140,110" fill="none" stroke="#44403c" stroke-width="4" />
+
+            <!-- Robes -->
+            <polygon points="50,190 150,190 140,130 130,120 70,120 60,130" fill="#3b0764" stroke="#0f051d"
+              stroke-width="5" stroke-linejoin="miter" />
+            <polygon points="75,120 125,120 120,185 80,185" fill="#581c87" />
+
+            <!-- Scarf -->
+            <rect x="74" y="116" width="52" height="12" fill="#991b1b" stroke="#450a0a" stroke-width="3" />
+            <rect x="94" y="120" width="12" height="16" fill="#ca8a04" />
+            <rect x="98" y="124" width="4" height="4" fill="#fbbf24" />
+
+            <!-- Beard -->
+            <g id="beard-group" class="transition-transform duration-200">
+              <path
+                d="M 68,110 L 72,130 L 68,130 L 72,150 L 76,150 L 80,170 Q 100,186 120,170 L 124,150 L 128,150 L 132,130 L 128,130 L 132,110 C 132,110 115,130 100,130 C 85,130 68,110 68,110"
+                fill="#e2e8f0" stroke="#475569" stroke-width="4" />
+              <polygon points="80,110 120,110 116,120 84,120" fill="#cbd5e1" stroke="#475569" stroke-width="3" />
+            </g>
+
+            <!-- Head -->
+            <rect x="76" y="78" width="48" height="36" fill="#fed7aa" stroke="#7c2d12" stroke-width="4" />
+            <rect x="92" y="94" width="22" height="18" fill="#fda4af" stroke="#9f1239" stroke-width="3" />
+            <!-- Face Glow Reflection Overlay -->
+            <rect id="face-glow-reflection" x="76" y="78" width="48" height="36" fill="#a855f7"
+              class="opacity-0 pointer-events-none" />
+
+            <!-- Square Eyes -->
+            <g id="wizard-eyes">
+              <rect id="left-eye-white" x="80" y="84" width="16" height="14" fill="#ffffff" stroke="#7c2d12"
+                stroke-width="3" />
+              <rect id="left-pupil" x="86" y="88" width="5" height="5" fill="#0369a1" />
+              <rect id="right-eye-white" x="104" y="84" width="16" height="14" fill="#ffffff" stroke="#7c2d12"
+                stroke-width="3" />
+              <rect id="right-pupil" x="110" y="88" width="5" height="5" fill="#0369a1" />
+            </g>
+
+            <!-- Eyebrows -->
+            <g id="eyebrows">
+              <rect id="left-eyebrow" x="78" y="76" width="20" height="5" fill="#475569" stroke="#1e293b"
+                stroke-width="1.5" />
+              <rect id="right-eyebrow" x="102" y="76" width="20" height="5" fill="#475569" stroke="#1e293b"
+                stroke-width="1.5" />
+            </g>
+
+            <!-- Hat -->
+            <g id="hat-group" class="transition-transform duration-200">
+              <polygon points="56,78 144,78 136,70 64,70" fill="#1e1b4b" stroke="#090514" stroke-width="4" />
+              <path d="M 68,70 L 132,70 L 124,54 L 128,40 L 112,24 L 92,10 L 82,14 L 88,32 L 80,48 L 76,54 Z"
+                fill="#3b0764" stroke="#1e1b4b" stroke-width="4" />
+              <rect x="76" y="64" width="48" height="6" fill="#be185d" stroke="#1e1b4b" stroke-width="2" />
+              <rect x="94" y="62" width="12" height="10" fill="#fbbf24" />
+              <circle cx="95" cy="20" r="1.5" fill="#fcd34d" />
+            </g>
+
+            <!-- Floating gloves -->
+            <g id="wizard-hands">
+              <rect id="left-hand" x="40" y="135" width="18" height="18" fill="#ca8a04" stroke="#78350f"
+                stroke-width="3.5" rx="3" />
+              <rect id="right-hand" x="142" y="135" width="18" height="18" fill="#ca8a04" stroke="#78350f"
+                stroke-width="3.5" rx="3" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- Overlapping Crystal Ball (Absolute Positioned over Wizard base) - Dynamic Scale -->
+        <div
+          class="crystal-ball-container absolute bottom-6 w-[56%] max-w-[180px] aspect-square flex justify-center items-center z-20 select-none">
+          <!-- Sparks container -->
+          <div id="sparks-container" class="absolute inset-0 pointer-events-none"></div>
+
+          <!-- Glowing Crystal Ball Circle -->
+          <div id="crystal-ball"
+            class="pixel-ball w-full h-full rounded-full relative cursor-pointer flex flex-col justify-center items-center overflow-hidden border border-white/10">
+            <div
+              class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(168,85,247,0.25)_0%,transparent_70%)] smoke-layer">
+            </div>
+            <div
+              class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(6,182,212,0.18)_0%,transparent_60%)] smoke-layer-2">
+            </div>
+            <div id="crystal-ball-interior" class="absolute inset-0 flex justify-center items-center opacity-60">
+              <i data-lucide="eye" class="w-12 h-12 text-purple-200/40 animate-pulse"></i>
+            </div>
+            <div id="crystal-ball-flash" class="absolute inset-0 bg-white/20 opacity-0 transition-opacity duration-200">
+            </div>
+          </div>
+
+          <!-- Heavy Stand Bevel -->
+          <div
+            class="absolute bottom-[-12px] w-[76%] h-6 bg-amber-900 border-2 border-amber-400 rounded-t-md rounded-b-sm shadow-md flex justify-center items-center">
+            <div class="w-18 h-[1px] bg-amber-500/50"></div>
+          </div>
+
+          <!-- Atmospheric Orb Prompt underneath stand -->
+          <div id="orb-prompt"
+            class="absolute bottom-[-36px] whitespace-nowrap text-purple-400 font-bold animate-pulse-shimmer font-retro-prompt select-none pointer-events-none transition-opacity duration-300">
+            "Click the Orb for Your Future"
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- RIGHT COMPARTMENT: The Interaction Scroll Board (Width: 7/12) -->
+    <div class="w-7/12 h-full overflow-hidden relative z-10">
+
+      <!-- PARCHMENT CARD: Form Input (State: Default Visible) -->
+      <div id="input-card" class="parchment-scroll p-4 md:p-6 lg:p-8 flex flex-col justify-between h-full">
+
+        <div class="flex items-center gap-2 mb-2 parchment-header pb-2.5 flex-shrink-0">
+          <i data-lucide="scroll" class="w-5 h-5 text-amber-950"></i>
+          <h2 class="text-xs md:text-sm lg:text-base font-bold tracking-wider text-amber-950 uppercase pixel-title">
+            SUMMON THY FATE</h2>
+        </div>
+
+        <form id="prediction-form" class="space-y-4 flex-grow flex flex-col justify-between overflow-hidden">
+
+          <!-- Inputs Group -->
+          <div class="space-y-4 my-auto py-2">
+            <!-- Name Input -->
+            <div>
+              <label
+                class="block text-[10px] md:text-[11px] lg:text-xs font-bold text-amber-950 uppercase tracking-widest mb-1.5"
+                for="name">
+                ✦ Mortal Name
+              </label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-amber-900/60">
+                  <i data-lucide="user" class="w-4 h-4"></i>
+                </span>
+                <input id="name" required type="text" placeholder="Enter Your Mortal Name..."
+                  class="w-full retro-input rounded-md py-2.5 pl-10 pr-4 placeholder-amber-900/30 text-amber-950 focus:outline-none text-xs md:text-sm lg:text-base font-bold shadow-sm" />
+
+                <!-- Input Sparks Container -->
+                <div id="name-sparks-container" class="absolute inset-0 pointer-events-none overflow-hidden rounded-md">
+                </div>
+
+                <!-- Fantasy-Style Warning Message -->
+                <div id="name-warning"
+                  class="absolute left-0 bottom-[-20px] text-[8px] md:text-[9px] font-bold text-red-700 tracking-wider uppercase opacity-0 transition-opacity duration-200 select-none pointer-events-none font-retro-prompt">
+                  ⚠️ "NO NUMERALS, MORTAL! ONLY ALPHABETICAL GLYPHS!"
+                </div>
+              </div>
+            </div>
+
+            <!-- Grid for Age & Country -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+              <!-- Age Input -->
+              <div>
+                <label
+                  class="block text-[10px] md:text-[11px] lg:text-xs font-bold text-amber-950 uppercase tracking-widest mb-1.5"
+                  for="age">
+                  ✦ Life Span (Age)
+                </label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-amber-900/60">
+                    <i data-lucide="hourglass" class="w-4 h-4"></i>
+                  </span>
+                  <input id="age" required type="number" min="1" max="150" placeholder="Age..."
+                    class="w-full retro-input rounded-md py-2.5 pl-10 pr-4 placeholder-amber-900/30 text-amber-950 focus:outline-none text-xs md:text-sm lg:text-base font-bold shadow-sm" />
+                </div>
+              </div>
+
+              <!-- Country Select -->
+              <div>
+                <label
+                  class="block text-[10px] md:text-[11px] lg:text-xs font-bold text-amber-950 uppercase tracking-widest mb-1.5"
+                  for="country">
+                  ✦ Birth Realm
+                </label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-amber-900/60">
+                    <i data-lucide="globe" class="w-4 h-4"></i>
+                  </span>
+                  <select id="country"
+                    class="w-full retro-input rounded-md py-2.5 pl-10 pr-8 text-amber-950 focus:outline-none text-xs md:text-sm lg:text-base font-bold appearance-none cursor-pointer shadow-sm">
+                    <option value="usa">USA — United States of Hype</option>
+                    <option value="uk">United Kingdom — Land of Queues</option>
+                    <option value="sweden">Sweden — Land of IKEA</option>
+                    <option value="peru">Peru — Best Friend of Chile</option>
+                    <option value="france">France — Land of Croissants</option>
+                    <option value="croatia">Croatia — Land of Me</option>
+                    <option value="chile">Chile — Land of Love & Beer</option>
+                    <option value="russia">Russia — Land of Vodka</option>
+                    <option value="serbia">Serbia — Land of Rakija</option>
+                    <option value="thailand">Thailand — Land of Surprise</option>
+                    <option value="germany">Germany — Land of Efficiency</option>
+                    <option value="italy">Italy — Land of Pasta & Drama</option>
+                    <option value="canada">Canada — Land of Sorry</option>
+                    <option value="australia">Australia — Land of Nope (Everything Wants To Kill You)</option>
+                    <option value="japan">Japan — Land of Future</option>
+                    <option value="brazil">Brazil — Land of Samba & Chaos</option>
+                    <option value="mexico">Mexico — Land of Tacos & Siestas</option>
+                    <option value="india">India — Land of Spices & Scams</option>
+                    <option value="greece">Greece — Land of Gyros & Broken Plates</option>
+                    <option value="egypt">Egypt — Land of Eternal Sand</option>
+                    <option value="ireland">Ireland — Land of Potatoes & Leprechaun Debts</option>
+                    <option value="other">Other Realm...</option>
+                  </select>
+                  <span
+                    class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-amber-900/70">
+                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                  </span>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Conditional Custom Country Input -->
+            <div id="custom-country-wrapper" class="hidden">
+              <label
+                class="block text-[10px] md:text-[11px] lg:text-xs font-bold text-amber-950 uppercase tracking-widest mb-1.5"
+                for="custom-country">
+                ✦ Enter Realm Name
+              </label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-amber-800/60">
+                  <i data-lucide="map" class="w-4 h-4"></i>
+                </span>
+                <input id="custom-country" type="text" placeholder="Realm name..."
+                  class="w-full retro-input rounded-md py-2.5 pl-10 pr-4 placeholder-amber-800/30 text-amber-950 focus:outline-none text-xs md:text-sm lg:text-base font-bold shadow-sm" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Advanced Mode (Gemini API Integration toggle) -->
+          <div class="border-t border-amber-900/10 pt-3 mt-1 flex-shrink-0">
+            <button type="button" id="advanced-toggle"
+              class="flex items-center gap-1.5 text-[10px] md:text-[11px] lg:text-xs font-bold text-amber-950 hover:text-red-700 focus:outline-none cursor-pointer">
+              <i data-lucide="chevron-right" id="advanced-arrow" class="w-3 h-3 transition-transform duration-200"></i>
+              <i data-lucide="cpu" class="w-4.5 h-4.5 mr-0.5"></i>
+              <span>CONNECT GOOGLE GEMINI AI (OPTIONAL KEY)</span>
+            </button>
+
+            <div id="advanced-panel"
+              class="hidden mt-2 p-2.5 rounded-sm border border-amber-900/15 bg-amber-900/5 space-y-1.5">
+              <div class="text-[9px] md:text-[10px] text-amber-950 leading-relaxed font-bold">
+                Provide your own <strong class="text-purple-800">Gemini API Key</strong> to summon actual real-time
+                custom AI jokes. Left blank, the crystal ball uses our built-in offline wizard engine.
+              </div>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-amber-800/60">
+                  <i data-lucide="key" class="w-4 h-4"></i>
+                </span>
+                <input id="api-key" type="password" placeholder="AIzaSy..."
+                  class="w-full bg-[#ffffff] border-2 border-[#8c6a38] rounded-sm py-2 pl-8 pr-4 text-[10px] text-amber-950 placeholder-amber-800/30 focus:outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Glowing Cast Prediction Button -->
+          <button type="submit"
+            class="w-full mt-2 cast-button text-white font-black py-3.5 md:py-4 px-6 rounded-md tracking-wider flex items-center justify-center gap-2 text-sm md:text-base border-2 border-amber-400/50 uppercase flex-shrink-0">
+            <i data-lucide="wand" class="w-4.5 h-4.5 text-yellow-300 animate-pulse"></i>
+            <span class="pixel-title font-black tracking-widest text-[10px] md:text-[11px] text-shadow">PREDICT MY
+              FUTURE</span>
+          </button>
+
+        </form>
+      </div>
+
+      <!-- PARCHMENT CARD: Loading State (State: Hidden by Default) -->
+      <div id="loading-card"
+        class="hidden parchment-scroll p-6 text-center relative z-10 flex flex-col items-center justify-center h-full">
+        <div class="relative w-12 h-12 md:w-16 md:h-16 mb-4 flex justify-center items-center">
+          <i data-lucide="settings" class="w-10 h-10 md:w-12 md:h-12 text-purple-900 animate-spin absolute"></i>
+          <i data-lucide="sparkles" class="w-5 h-5 md:w-6 md:h-6 text-amber-900 absolute animate-pulse"></i>
+        </div>
+        <h3 class="text-xs md:text-sm font-bold tracking-wider text-amber-950 uppercase pixel-title mb-1">CHANTING MAGIC
+          RUNES</h3>
+        <p id="loading-text" class="text-amber-900 text-[10px] md:text-xs font-bold animate-pulse px-4">Consulting the
+          databases...</p>
+      </div>
+
+      <!-- PARCHMENT CARD: Predictions Display (State: Hidden by Default) -->
+      <div id="result-card"
+        class="hidden parchment-scroll p-4 md:p-6 lg:p-8 flex flex-col justify-between h-full overflow-hidden">
+
+        <!-- Header row -->
+        <div class="flex items-center justify-between border-b border-amber-900/20 pb-2.5 gap-2 flex-shrink-0">
+          <div class="flex items-center gap-2">
+            <i data-lucide="scroll-text" class="w-5 h-5 text-amber-950"></i>
+            <h2 class="text-[10px] md:text-xs font-bold tracking-wide text-amber-950 uppercase pixel-title">YOUR FATE
+              SCROLL</h2>
+          </div>
+          <div
+            class="bg-amber-900/10 border border-amber-900/30 rounded-sm px-2 py-0.5 text-[8px] md:text-[9px] text-amber-950 font-bold tracking-wide flex items-center gap-1 shadow-sm">
+            <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-amber-800 animate-pulse"></i>
+            <span id="accuracy-display">Accuracy: Calculating...</span>
+          </div>
+        </div>
+
+        <!-- Fates items grid (Scrolls internally if overflow so screen never scrolls!) -->
+        <div class="space-y-2.5 my-auto py-2.5 overflow-y-auto">
+
+          <!-- 1. Career -->
+          <div
+            class="p-3 md:p-3.5 rounded-md bg-[#ffffff] border border-amber-900/10 flex items-center gap-3.5 shadow-sm">
+            <div class="p-2 rounded-sm bg-purple-950 text-purple-300 border border-purple-800 flex-shrink-0">
+              <i data-lucide="briefcase" class="w-4 h-4 md:w-5 md:h-5"></i>
+            </div>
+            <div class="overflow-hidden flex-grow">
+              <h4
+                class="text-[9px] md:text-[10px] lg:text-[11px] font-black uppercase tracking-wider text-purple-800 mb-1 leading-none">
+                Future Career</h4>
+              <p id="career-display"
+                class="text-amber-950 text-xs md:text-sm lg:text-base font-semibold leading-snug truncate-multiline">
+              </p>
+            </div>
+          </div>
+
+          <!-- 2. Pet -->
+          <div
+            class="p-3 md:p-3.5 rounded-md bg-[#ffffff] border border-amber-900/10 flex items-center gap-3.5 shadow-sm">
+            <div class="p-2 rounded-sm bg-cyan-950 text-cyan-300 border border-cyan-800 flex-shrink-0">
+              <i data-lucide="cat" class="w-4 h-4 md:w-5 md:h-5"></i>
+            </div>
+            <div class="overflow-hidden flex-grow">
+              <h4
+                class="text-[9px] md:text-[10px] lg:text-[11px] font-black uppercase tracking-wider text-cyan-800 mb-1 leading-none">
+                Future Companion (Pet)</h4>
+              <p id="pet-display"
+                class="text-amber-950 text-xs md:text-sm lg:text-base font-semibold leading-snug truncate-multiline">
+              </p>
+            </div>
+          </div>
+
+          <!-- 3. Enemy -->
+          <div
+            class="p-3 md:p-3.5 rounded-md bg-[#ffffff] border border-amber-900/10 flex items-center gap-3.5 shadow-sm">
+            <div class="p-2 rounded-sm bg-pink-950 text-pink-300 border border-pink-800 flex-shrink-0">
+              <i data-lucide="skull" class="w-4 h-4 md:w-5 md:h-5"></i>
+            </div>
+            <div class="overflow-hidden flex-grow">
+              <h4
+                class="text-[9px] md:text-[10px] lg:text-[11px] font-black uppercase tracking-wider text-pink-800 mb-1 leading-none">
+                Future Nemesis</h4>
+              <p id="enemy-display"
+                class="text-amber-950 text-xs md:text-sm lg:text-base font-semibold leading-snug truncate-multiline">
+              </p>
+            </div>
+          </div>
+
+          <!-- 4. Disaster -->
+          <div
+            class="p-3 md:p-3.5 rounded-md bg-[#ffffff] border border-amber-900/10 flex items-center gap-3.5 shadow-sm">
+            <div class="p-2 rounded-sm bg-amber-950 text-amber-300 border border-amber-800 flex-shrink-0">
+              <i data-lucide="flame" class="w-4 h-4 md:w-5 md:h-5"></i>
+            </div>
+            <div class="overflow-hidden flex-grow">
+              <h4
+                class="text-[9px] md:text-[10px] lg:text-[11px] font-black uppercase tracking-wider text-amber-700 mb-1 leading-none">
+                Future Disaster</h4>
+              <p id="disaster-display"
+                class="text-amber-950 text-xs md:text-sm lg:text-base font-semibold leading-snug truncate-multiline">
+              </p>
+            </div>
+          </div>
+
+          <!-- 5. Destiny -->
+          <div
+            class="p-3 md:p-3.5 rounded-md bg-[#ffffff] border border-amber-900/10 flex items-center gap-3.5 shadow-sm">
+            <div class="p-2 rounded-sm bg-emerald-950 text-emerald-300 border border-emerald-800 flex-shrink-0">
+              <i data-lucide="infinity" class="w-4 h-4 md:w-5 md:h-5"></i>
+            </div>
+            <div class="overflow-hidden flex-grow">
+              <h4
+                class="text-[9px] md:text-[10px] lg:text-[11px] font-black uppercase tracking-wider text-emerald-800 mb-1 leading-none">
+                Cosmic Destiny</h4>
+              <p id="destiny-display"
+                class="text-amber-950 text-xs md:text-sm lg:text-base font-semibold leading-snug truncate-multiline">
+              </p>
+            </div>
+          </div>
+
+          <!-- 6. Humorous Prophetic Morality Alignment Meter -->
+          <div id="morality-container" class="mt-4 p-3 md:p-4 rounded-md bg-[#ffffff] border border-amber-900/20 shadow-sm relative overflow-hidden transition-all duration-300">
+            <h4 class="text-[9px] md:text-[10px] lg:text-[11px] font-black uppercase tracking-wider text-amber-800 mb-2 leading-none text-center">
+              Prophetic Morality Alignment
+            </h4>
+            
+            <div class="flex items-center justify-between gap-2 mb-2 relative">
+              <!-- Left side: Devil Icon -->
+              <div class="flex flex-col items-center select-none" title="Evil & Chaos">
+                <span class="text-xl md:text-2xl filter drop-shadow-[0_2px_4px_rgba(239,68,68,0.5)] animate-bounce-slow" style="font-smooth: never; -webkit-font-smoothing: none;">😈</span>
+                <span class="text-[8px] font-bold text-red-800 uppercase tracking-widest mt-0.5">Evil</span>
+              </div>
+              
+              <!-- Horizontal Meter Bar -->
+              <div class="flex-grow relative h-6 bg-gradient-to-r from-purple-900 via-purple-700 via-amber-100 via-emerald-600 to-yellow-500 rounded border border-amber-900/30 overflow-hidden shadow-inner mx-1" id="morality-bar">
+                <!-- Glowing Sweeper Layer (while calculating) -->
+                <div id="morality-sweeper" class="absolute inset-y-0 w-8 bg-white/40 blur-sm -translate-x-full transition-transform duration-[80ms] ease-out hidden"></div>
+                <!-- Sliding Pointer Pin -->
+                <div id="morality-pointer" class="absolute top-0 bottom-0 w-2.5 bg-amber-950 border border-white flex justify-center shadow-lg transition-all duration-[2000ms] cubic-bezier(0.25, 1, 0.5, 1)" style="left: 50%; transform: translateX(-50%);">
+                  <div class="w-1 h-full bg-amber-400"></div>
+                </div>
+              </div>
+              
+              <!-- Right side: Angel Icon -->
+              <div class="flex flex-col items-center select-none" title="Good & Angelic">
+                <span class="text-xl md:text-2xl filter drop-shadow-[0_2px_6px_rgba(250,204,21,0.6)] animate-bounce-slow-delayed" style="font-smooth: never; -webkit-font-smoothing: none;">😇</span>
+                <span class="text-[8px] font-bold text-emerald-800 uppercase tracking-widest mt-0.5">Angel</span>
+              </div>
+            </div>
+
+            <!-- Alignment Output Label -->
+            <div class="text-center font-bold font-retro-prompt tracking-wide text-xs md:text-sm text-purple-950 mt-1 min-h-[1.25rem] flex items-center justify-center gap-1.5" id="morality-label-wrapper">
+              <span id="morality-label">Aligning souls...</span>
+              <span id="morality-sparkles" class="inline-block animate-pulse text-amber-500">✨</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Action buttons -->
+        <div class="flex gap-3 border-t border-amber-900/10 pt-3 flex-shrink-0">
+          <button id="btn-again"
+            class="flex-1 btn-secondary font-black py-3 px-4 rounded-md transform active:translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2 text-[11px] lg:text-xs uppercase shadow-sm cursor-pointer">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span class="pixel-title text-[9px] md:text-[10px] tracking-wider">GO BACK</span>
+          </button>
+
+          <button id="btn-copy"
+            class="bg-gradient-to-r from-amber-700 to-amber-900 hover:from-amber-600 hover:to-amber-800 text-white font-black py-3 px-4 rounded-md shadow-md transform active:translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2 text-[11px] lg:text-xs uppercase border border-amber-500/20 cursor-pointer">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span class="pixel-title text-[9px] md:text-[10px] tracking-wider">COPY FATE</span>
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <footer
+    class="mt-2 text-[9px] text-amber-800/60 text-center z-10 select-none pointer-events-none uppercase font-bold tracking-widest pb-1">
+    © 1994 MONKEY WIZARD APPS INC. ALL RIGHTS RESERVED. FATE IS EXPERIMENTAL.
+  </footer>
+
+  <!-- Starfield Canvas Drift Engine (Stepped Twinkling Stars) -->
+  <script>
+    (function () {
+      const canvas = document.getElementById('stars-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+      const numStars = 50;
+      let animId;
+
+      const resizeCanvas = () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      };
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      for (let i = 0; i < numStars; i++) {
+        stars.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          size: Math.random() > 0.5 ? 4 : 2, // blocky square stars
+          twinkleSpeed: Math.random() * 0.05 + 0.01,
+          opacity: Math.random(),
+          twinkleDirection: Math.random() > 0.5 ? 1 : -1,
+          color: Math.random() > 0.4 ? '#f59e0b' : '#a855f7'
+        });
+      }
+
+      let frameCounter = 0;
+      function drawStars() {
+        frameCounter++;
+        if (frameCounter % 4 === 0) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          stars.forEach(star => {
+            star.opacity += star.twinkleSpeed * star.twinkleDirection;
+            if (star.opacity >= 1) {
+              star.opacity = 1;
+              star.twinkleDirection = -1;
+            } else if (star.opacity <= 0.1) {
+              star.opacity = 0.1;
+              star.twinkleDirection = 1;
+            }
+
+            ctx.fillStyle = star.color;
+            ctx.globalAlpha = star.opacity;
+            ctx.fillRect(star.x, star.y, star.size, star.size);
+          });
+          ctx.globalAlpha = 1.0;
+        }
+        animId = requestAnimationFrame(drawStars);
+      }
+
+      drawStars();
+    })();
+  </script>
+
+  <!-- Ambient Audio System (8-bit Web Audio Synth) -->
+  <script>
+    let audioCtx = null;
+    let synthInterval = null;
+    let ambientOsc = null;
+    let ambientGain = null;
+    let isSoundOn = true;
+
+    // Cozy Retro Tavern Background Music Sequencer & Fireplace Crackler variables
+    let fireplaceInterval = null;
+    let musicSequencerInterval = null;
+    let isPredictingMusic = false;
+    let musicStep = 0;
+
+    const MUSIC_BASS = [
+      110.00, 164.81, 220.00, 164.81, 110.00, 164.81, 220.00, 164.81, // Am
+      98.00, 146.83, 196.00, 146.83, 98.00, 146.83, 196.00, 146.83,  // G
+      87.31, 130.81, 174.61, 130.81, 87.31, 130.81, 174.61, 130.81,  // F
+      82.41, 123.47, 164.81, 123.47, 82.41, 123.47, 207.65, 123.47   // E / E7
+    ];
+
+    const MUSIC_MELODY = [
+      440.00, null, null, null, 523.25, null, 493.88, null,  // Beat 1-4 (Am)
+      392.00, null, null, null, 493.88, null, 440.00, null,  // Beat 5-8 (G)
+      349.23, null, null, null, 440.00, null, 523.25, null,  // Beat 9-12 (F)
+      659.25, null, null, null, 587.33, null, 415.30, null   // Beat 13-16 (E)
+    ];
+
+    function startFantasyMusic() {
+      if (!audioCtx || musicSequencerInterval) return;
+      
+      musicStep = 0;
+      musicSequencerInterval = setInterval(() => {
+        if (!isSoundOn) return;
+        
+        const now = audioCtx.currentTime;
+        
+        // 1. Cozy arpeggio/bass string pluck
+        const bassFreq = MUSIC_BASS[musicStep % MUSIC_BASS.length];
+        if (bassFreq) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          const filter = audioCtx.createBiquadFilter();
+          
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(bassFreq, now);
+          
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(600, now); // warm acoustic pluck
+          
+          const baseVolume = isPredictingMusic ? 0.015 : 0.008;
+          gain.gain.setValueAtTime(0, now);
+          gain.gain.linearRampToValueAtTime(baseVolume, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+          
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+          
+          osc.start(now);
+          osc.stop(now + 0.6);
+        }
+        
+        // 2. Calming fantasy melody pluck (lute/flute feeling)
+        const melFreq = MUSIC_MELODY[musicStep % MUSIC_MELODY.length];
+        if (melFreq) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          const filter = audioCtx.createBiquadFilter();
+          
+          const actualFreq = isPredictingMusic ? melFreq * 2 : melFreq;
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(actualFreq, now);
+          
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(800, now); // cozy woodwind filter
+          
+          const baseVolume = isPredictingMusic ? 0.012 : 0.006;
+          gain.gain.setValueAtTime(0, now);
+          gain.gain.linearRampToValueAtTime(baseVolume, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
+          
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+          
+          osc.start(now);
+          osc.stop(now + 0.85);
+        }
+
+        // 3. Magical sparkles & chimes layer during predictions
+        if (isPredictingMusic && Math.random() > 0.4) {
+          const chimeOsc = audioCtx.createOscillator();
+          const chimeGain = audioCtx.createGain();
+          
+          chimeOsc.type = 'sine';
+          const chimeNotes = [1760, 1976, 2093, 2349, 2637, 3136];
+          const pitch = chimeNotes[Math.floor(Math.random() * chimeNotes.length)];
+          chimeOsc.frequency.setValueAtTime(pitch, now);
+          
+          chimeGain.gain.setValueAtTime(0, now);
+          chimeGain.gain.linearRampToValueAtTime(0.004, now + 0.02);
+          chimeGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
+          
+          chimeOsc.connect(chimeGain);
+          chimeGain.connect(audioCtx.destination);
+          chimeOsc.start(now);
+          chimeOsc.stop(now + 0.45);
+        }
+        
+        musicStep++;
+      }, 300);
+    }
+
+    function startFireplaceCrackle() {
+      if (!audioCtx || fireplaceInterval) return;
+      
+      fireplaceInterval = setInterval(() => {
+        if (!isSoundOn || Math.random() > 0.12) return;
+        
+        const now = audioCtx.currentTime;
+        const popOsc = audioCtx.createOscillator();
+        const popGain = audioCtx.createGain();
+        
+        popOsc.type = 'sine';
+        popOsc.frequency.value = Math.random() * 700 + 400;
+        
+        popGain.gain.setValueAtTime(0, now);
+        popGain.gain.linearRampToValueAtTime(0.002, now + 0.002);
+        popGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.015);
+        
+        popOsc.connect(popGain);
+        popGain.connect(audioCtx.destination);
+        popOsc.start(now);
+        popOsc.stop(now + 0.025);
+      }, 60);
+    }
+
+    function playSoftThunder() {
+      if (!isSoundOn || !audioCtx) return;
+      
+      const thunderOsc = audioCtx.createOscillator();
+      const thunderFilter = audioCtx.createBiquadFilter();
+      const thunderGain = audioCtx.createGain();
+      
+      thunderOsc.type = 'sawtooth';
+      thunderOsc.frequency.setValueAtTime(30, audioCtx.currentTime);
+      thunderOsc.frequency.linearRampToValueAtTime(45, audioCtx.currentTime + 2.5);
+      
+      thunderFilter.type = 'lowpass';
+      thunderFilter.frequency.setValueAtTime(90, audioCtx.currentTime);
+      thunderFilter.frequency.linearRampToValueAtTime(60, audioCtx.currentTime + 2.5);
+      
+      thunderGain.gain.setValueAtTime(0, audioCtx.currentTime);
+      thunderGain.gain.linearRampToValueAtTime(0.022, audioCtx.currentTime + 0.8);
+      thunderGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.8);
+      
+      thunderOsc.connect(thunderFilter);
+      thunderFilter.connect(thunderGain);
+      thunderGain.connect(audioCtx.destination);
+      
+      thunderOsc.start();
+      thunderOsc.stop(audioCtx.currentTime + 3.0);
+    }
+
+    function initAudio() {
+      if (audioCtx) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+      ambientOsc = audioCtx.createOscillator();
+      ambientGain = audioCtx.createGain();
+
+      ambientOsc.type = 'triangle';
+      ambientOsc.frequency.setValueAtTime(55.00, audioCtx.currentTime); // Low A1 note
+      ambientGain.gain.setValueAtTime(0.004, audioCtx.currentTime);
+
+      ambientOsc.connect(ambientGain);
+      ambientGain.connect(audioCtx.destination);
+      ambientOsc.start();
+
+      // Start cozy fantasy tavern background music loop & fireplace crackler
+      startFantasyMusic();
+      startFireplaceCrackle();
+    }
+
+    function playMysticalBeep(freq, type = 'square', duration = 0.4, volume = 0.04) {
+      if (!isSoundOn || !audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const osc = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+      if (type === 'square') {
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        osc.frequency.setValueAtTime(freq * 1.25, audioCtx.currentTime + duration * 0.3);
+        osc.frequency.setValueAtTime(freq * 1.5, audioCtx.currentTime + duration * 0.6);
+      }
+
+      gainNode.gain.setValueAtTime(volume, audioCtx.currentTime);
+      gainNode.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+
+      osc.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playSpookySweeep() {
+      if (!isSoundOn || !audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const osc = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(80, audioCtx.currentTime);
+      osc.frequency.linearRampToValueAtTime(440, audioCtx.currentTime + 1.2);
+
+      gainNode.gain.setValueAtTime(0.03, audioCtx.currentTime);
+      gainNode.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 1.2);
+
+      osc.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + 1.2);
+    }
+
+    function startPredictingSound() {
+      if (!isSoundOn || !audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      let ticks = 0;
+      synthInterval = setInterval(() => {
+        const notes = [146.83, 196.00, 220.00, 293.66, 392.00, 440.00]; // D minor pentatonic scale
+        const pitch = notes[ticks % notes.length];
+        playMysticalBeep(pitch, 'square', 0.25, 0.025);
+        ticks++;
+      }, 150);
+    }
+
+    function stopPredictingSound() {
+      if (synthInterval) {
+        clearInterval(synthInterval);
+        synthInterval = null;
+      }
+    }
+
+    function toggleSound() {
+      isSoundOn = !isSoundOn;
+      if (isSoundOn) {
+        initAudio();
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        if (ambientGain) {
+          ambientGain.gain.setTargetAtTime(0.006, audioCtx.currentTime, 0.4);
+        }
+        playMysticalBeep(440, 'square', 0.4, 0.04);
+      } else {
+        if (ambientGain) {
+          ambientGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.2);
+        }
+        stopPredictingSound();
+      }
+      return isSoundOn;
+    }
+
+    // Auto-initialize Audio on page load or on first user interaction to bypass autoplay blocks
+    function autoStartAudio() {
+      if (audioCtx) {
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().then(() => {
+            if (ambientGain) {
+              ambientGain.gain.setTargetAtTime(0.006, audioCtx.currentTime, 0.4);
+            }
+          }).catch(() => { });
+        }
+        return;
+      }
+
+      initAudio();
+      if (audioCtx) {
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().then(() => {
+            if (ambientGain) {
+              ambientGain.gain.setTargetAtTime(0.006, audioCtx.currentTime, 0.4);
+            }
+          }).catch(() => { });
+        } else {
+          if (ambientGain) {
+            ambientGain.gain.setTargetAtTime(0.006, audioCtx.currentTime, 0.4);
+          }
+        }
+      }
+    }
+
+    // Try immediately on load and on any gesture (click, keypress, mousemove, touch)
+    autoStartAudio();
+    ['click', 'keydown', 'mousemove', 'touchstart'].forEach(evt => {
+      window.addEventListener(evt, autoStartAudio, { once: true });
+    });
+
+    // Dramatic Fullscreen Screen Flashes
+    function triggerDramaticFlash() {
+      const flash = document.getElementById('screen-flash');
+      if (!flash) return;
+      const colors = [
+        'rgba(235, 240, 255, 0.22)', // lightning blue
+        'rgba(168, 85, 247, 0.18)',  // deep magical purple
+        'rgba(6, 182, 212, 0.15)'    // magic cyan glow
+      ];
+      flash.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+      setTimeout(() => {
+        flash.style.backgroundColor = 'rgba(0,0,0,0)';
+      }, 90);
+    }
+
+    // Flickering Lightning storm behind the wizard
+    function triggerBackgroundLightning() {
+      const lightning = document.getElementById('lightning-overlay');
+      if (!lightning) return;
+
+      lightning.style.backgroundColor = 'rgba(147, 51, 234, 0.4)';
+      setTimeout(() => {
+        lightning.style.backgroundColor = 'rgba(147, 51, 234, 0.08)';
+        setTimeout(() => {
+          lightning.style.backgroundColor = 'rgba(192, 132, 252, 0.5)';
+          setTimeout(() => {
+            lightning.style.backgroundColor = 'rgba(0,0,0,0)';
+          }, 50);
+        }, 40);
+      }, 60);
+    }
+
+    // Dynamic background magic dust particles
+    function spawnBgSpark() {
+      const container = document.getElementById('mystical-particles');
+      if (!container) return;
+
+      const spark = document.createElement('div');
+      spark.className = 'bg-spark';
+
+      const x = Math.random() * container.clientWidth;
+      const color = Math.random() > 0.5 ? '#ca8a04' : '#a855f7'; // Retro gold/purple
+
+      spark.style.left = `${x}px`;
+      spark.style.bottom = `0px`;
+      spark.style.backgroundColor = color;
+      spark.style.boxShadow = `0 0 6px ${color}`;
+
+      const drift = (Math.random() - 0.5) * 50;
+      spark.style.setProperty('--dx', `${drift}px`);
+
+      container.appendChild(spark);
+      setTimeout(() => spark.remove(), 2000);
+    }
+  </script>
+
+  <!-- STATE ENGINE & RETRO DYNAMIC ACTIONS -->
+  <script>
+    // Offline Customized prediction dataset matching the plan
+    const OFFLINE_FORTUNES = {
+      usa: {
+        careers: [
+          "Professional Line Stander for the next Silicon Valley AI-Hype-Cycle product.",
+          "Chief Executive Officer of a start-up that sells artisanal, organic, free-range computer algorithms.",
+          "Competitive Grocery Store Self-Checkout Assistant manager."
+        ],
+        pets: [
+          "A bald eagle that refuses to fly and instead demands UberEats deliveries.",
+          "A solid-gold cybernetic Golden Retriever that only eats crypto-mining GPU fans.",
+          "A highly independent raccoon that runs a fairly successful garage sale."
+        ],
+        enemies: [
+          "A rogue automated fast-food drive-thru menu that replaces your drinks with extra pickles.",
+          "A robotic lawnmower that is slowly plotting an HOA rebellion.",
+          "Your neighbor's Wi-Fi router which persistently blocks your connection when you eat popcorn."
+        ],
+        disasters: [
+          "You will accidentally subscribe to 47 different streaming platforms at once, bankrupting your family.",
+          "You'll mistake a hot-sauce bottle for eye-drops during an intense Zoom presentation.",
+          "Your smart-fridge will lock you out until you dance the Macarena for 10 minutes."
+        ],
+        destinies: [
+          "You will become the absolute supreme commander of your local HOA, enforcing lawn height with laser drones.",
+          "You will accidentally buy the original Declaration of Independence at a flea market for $4.",
+          "You will achieve viral fame for being startled by an inflatable wind-dancer."
+        ]
+      },
+      uk: {
+        careers: [
+          "Chief Inspector of queue etiquette and tea-brewing temperatures.",
+          "Professional Apologizer for minor public transport delays.",
+          "Royal Umbrella Deployment Consultant."
+        ],
+        pets: [
+          "A highly judgmental corgi that sneers whenever you use the wrong spoon for dessert.",
+          "A sarcastic pigeon that follows you around and mutters about the weather.",
+          "A hedgehog that refuses to curl into a ball unless offered a spot of earl grey tea."
+        ],
+        enemies: [
+          "A damp umbrella that persistently collapses on your head whenever it begins to drizzle.",
+          "A self-satisfied automated underground ticket barrier that hums patronizingly.",
+          "A flock of aggressive seagulls that have memorized your lunch schedule."
+        ],
+        disasters: [
+          "You will accidentally say 'thank you' to a ticket vending machine and get trapped in a loop of polite confusion.",
+          "You will run out of biscuits exactly two seconds after dunking a hot cup of tea.",
+          "You will complain about the weather so much that your throat dries up, forcing you to drink warm lager."
+        ],
+        destinies: [
+          "You will discover a genuine Roman coin in your back garden, only for the tax department to claim 99.8% of it.",
+          "You will be knighted by the King for your outstanding bravery in ignoring eye contact on the London Tube.",
+          "You will successfully construct a full-scale replica of Stonehenge using only soggy digestive biscuits."
+        ]
+      },
+      sweden: {
+        careers: [
+          "Flat-Pack Furniture Assembly Exorcist.",
+          "Meatball Density and Gravy Consistency Officer.",
+          "Singsong Command Translator for Elkhounds."
+        ],
+        pets: [
+          "A Swedish Elkhound that only obeys instructions spoken in highly dramatic operatic tones.",
+          "A tiny, mischievous Tomte gnome that lives in your pantry and steals exactly one coffee bean daily.",
+          "A robotic vacuum cleaner that has decorated itself with pine cones and birch bark."
+        ],
+        enemies: [
+          "An unnamed hex key (Allen wrench) that is permanently 1mm smaller than any screw in your house.",
+          "A highly patronizing automated checkout machine that corrects your pronunciation of 'Kanelbulle'.",
+          "A moose that stands in the middle of your driveway and ignores all honking."
+        ],
+        disasters: [
+          "You will get lost in a local IKEA showroom, forced to survive on lingonberries and cardboard for two weeks.",
+          "You will accidentally drop your cinnamon bun into a fresh mug of dark roast coffee, causing a localized black hole.",
+          "You will break the golden rule of 'Lagom' by taking the absolute last slice of cake at a public gathering."
+        ],
+        destinies: [
+          "You will design a fully functioning spaceship that can be assembled with a single flat-pack manual and zero screws.",
+          "You will be named the Grand Master of Fika, inheriting a coffee mug that never cools below 65°C.",
+          "You will successfully negotiate a peace treaty between two neighboring villages using only hot waffles and jam."
+        ]
+      },
+      peru: {
+        careers: [
+          "Llama Altitude Acclimation Coach for low-land tourists.",
+          "Professional Pan Flute Acoustic Tuner for Cusco mountain echoes.",
+          "Artisanal Ceviche Acidic Balance Inspector."
+        ],
+        pets: [
+          "An extremely fluffy alpaca that wears a matching knitted poncho and hums in C-minor.",
+          "A friendly guinea pig that refuses to run on a wheel and instead critiques your cooking.",
+          "A chinchilla that claims to be the supreme ruler of the Andes and demands quinoa puffs."
+        ],
+        enemies: [
+          "A street llama that spits with sniper-like precision whenever you wear yellow.",
+          "A rogue tourist guide who insists on following you while playing the pan flute out of key.",
+          "An automated high-altitude kettle that refuses to boil water properly at 3,000 meters."
+        ],
+        disasters: [
+          "You will mistake a highly spicy Rocoto pepper for a sweet cherry tomato during a solemn ritual.",
+          "Your alpaca pet will chew through your internet cable right before a critical Zoom presentation.",
+          "You will drop your phone directly into the deepest canyon in the world while trying to take an eagle selfie."
+        ],
+        destinies: [
+          "You will discover a lost chamber of solid-gold Inca potatoes beneath your kitchen tile.",
+          "You will be crowned the Grand Emperor of Cusco Ponchos after knitting the longest wool scarf in history.",
+          "You will successfully negotiate a friendship treaty between all the llamas of Peru and the street dogs of Chile."
+        ]
+      },
+      france: {
+        careers: [
+          "Professional Mime Exorcist specializing in invisible box extractions.",
+          "Baguette Rigidity Inspector for the Royal Bakery Guild.",
+          "Artisanal Cheese Whisperer who sings opera to mature Brie."
+        ],
+        pets: [
+          "A highly intellectual snail that wears a tiny beret and refuses to walk on asphalt.",
+          "A sarcastic poodle that only eats organic truffles and scowls at tourists."
+        ],
+        enemies: [
+          "A Parisian waiter who pretends not to hear you in three different languages.",
+          "A rogue wind that keeps blowing your striped shirt inside out."
+        ],
+        disasters: [
+          "You will drop a pristine pain au chocolat into a puddle of vintage red wine.",
+          "Your striped shirt will shrink so much in the wash that it cuts off your circulation."
+        ],
+        destinies: [
+          "You will discover a secret passageway in Paris that leads directly to the 18th-century Kingdom of Cheese.",
+          "You will write a 900-page philosophical manifesto about the existential dread of garlic."
+        ]
+      },
+      croatia: {
+        careers: [
+          "Professional Beach Towel Space Claimer on the Adriatic Coast.",
+          "Chief Olive Oil Gravity Consultant.",
+          "Director of Coffee-Sipping Duration and Cafe Gossip."
+        ],
+        pets: [
+          "A extremely stubborn donkey that only moves if promised a sip of homemade herbal brandy.",
+          "A seagull that steals exactly one French fry from tourists and returns it to the sea."
+        ],
+        enemies: [
+          "The 'Promaja' (dangerous draft/breeze) that you accidentally let in through a cracked window.",
+          "A neighbor who insists their fig tree produces 300% sweeter fruit than yours."
+        ],
+        disasters: [
+          "You will forget to claim your spot on the beach, forced to sit on a slightly sharp pebble.",
+          "A sudden gust of wind will knock over your three-hour-long cup of espresso."
+        ],
+        destinies: [
+          "You will inherit a stone house on a hidden island, only to spend 40 years arguing with 87 cousins over who owns the chimney.",
+          "You will perfect the art of sitting in a cafe for seven hours while ordering only one glass of tap water."
+        ]
+      },
+      chile: {
+        careers: [
+          "High-Altitude Avocado Softness Evaluator.",
+          "Tectonic Beer Glass Stabilization Engineer.",
+          "Professional Translator of the speediest Spanish in the galaxy."
+        ],
+        pets: [
+          "A street dog (Quiltro) that follows you everywhere and knows exactly when it's Friday night.",
+          "A friendly llama that insists on wearing sunglasses and sipping lager."
+        ],
+        enemies: [
+          "An automated earthquake detector that goes off every time your roommate plays heavy bass.",
+          "A vindictive stray cat that has claimed your favorite rocking chair on the veranda."
+        ],
+        disasters: [
+          "You will drop your freshly toasted marraqueta face-down on a dusty floor.",
+          "You will try to explain a Chilean slang word to a tourist and accidentally summon a rainstorm."
+        ],
+        destinies: [
+          "You will brew a beer so incredibly refreshing that the Andes mountains will slightly bow in respect.",
+          "You will win the national champion title for eating the largest completo (hotdog) without dropping any avocado on your shoes."
+        ]
+      },
+      russia: {
+        careers: [
+          "Siberian Snow Sculpture Architect.",
+          "Bear-Wrestling Health and Safety Officer.",
+          "Artisanal Beet Fermentation Supervisor."
+        ],
+        pets: [
+          "A bear that actually prefers chamomile tea but acts tough to preserve his reputation.",
+          "A highly disciplined Siberian husky that judges your winter coat selection."
+        ],
+        enemies: [
+          "A rogue babushka who insists you are not wearing enough layers even in mid-July.",
+          "A malfunctioning samovar that spits boiling tea when you try to speak."
+        ],
+        disasters: [
+          "Your winter boots will freeze to the hall floor, forcing you to walk to work in fuzzy slippers.",
+          "You will spill a pristine bowl of borscht onto your white winter fur coat."
+        ],
+        destinies: [
+          "You will successfully navigate a snowstorm using only a wooden spoon and the warmth of a vintage accordion.",
+          "You will discover a lost Faberge egg inside a dusty jar of pickled cucumbers."
+        ]
+      },
+      serbia: {
+        careers: [
+          "Supreme Grandmaster of Pig-Spitting Roast techniques.",
+          "Rakija Viscosity and Plum Quality Inspector.",
+          "Tavern Accordion Volume Calibration Engineer."
+        ],
+        pets: [
+          "A highly patriotic rooster that only crows when traditional folk songs are played.",
+          "A stubborn goat that sneezes whenever someone suggests drinking beer instead of plum brandy."
+        ],
+        enemies: [
+          "A cousin who insists they can brew a stronger plum brandy in their garage using an old washing machine.",
+          "The absolute dread of 'Promaja' (cold drafts) which threatens your lower back."
+        ],
+        disasters: [
+          "Your aunt will discover you didn't finish your third plate of stuffed cabbage (Sarma), leading to family exile.",
+          "You will drop the sacred pocket comb your grandfather gave you into a copper distilling pot."
+        ],
+        destinies: [
+          "You will host a feast so grand and loud that neighbors three villages over will gain weight just by smelling the air.",
+          "You will win a lifetime supply of hot flatbread and kaymak cream, causing a localized gravitational anomaly in your kitchen."
+        ]
+      },
+      thailand: {
+        careers: [
+          "High-Speed Tuk-Tuk Navigational Quantum Physicist.",
+          "Spicy Papaya Salad Level 10 Heat Safety Officer.",
+          "Professional Coconut Tree Harvester Mediator."
+        ],
+        pets: [
+          "A street cat that sleeps on convenience store air conditioners and demands tribute in squid snacks.",
+          "A majestic baby elephant that keeps trying to hide behind telephone poles."
+        ],
+        enemies: [
+          "A highly intelligent temple monkey that has stolen your favorite hat and is trading it back for mangoes.",
+          "A sudden 5-minute monsoon that targets your freshly ironed shirt right before a meeting."
+        ],
+        disasters: [
+          "You will ask for 'mild' spicy papaya salad and immediately experience spiritual hot fire and tearful regrets.",
+          "You will get stuck in a three-hour Bangkok traffic jam while your favorite retro song repeats on loop."
+        ],
+        destinies: [
+          "You will discover a secret recipe for Pad Thai that causes immediate, temporary levitation.",
+          "You will become the absolute sovereign of neon-lit night markets, gaining the ability to summon cold coconut water with a whistle."
+        ]
+      },
+      germany: {
+        careers: [
+          "Chief Bureaucracy Auditor of Folder Sorting Systems.",
+          "Official Carbonated Mineral Water Fizz Density Regulator.",
+          "Professional Path-Walking Obstacle Safety Engineer."
+        ],
+        pets: [
+          "A highly disciplined Dachshund that refuses to bark without written duplicate authorization.",
+          "A robotic vacuum cleaner that has been reprogrammed to strictly obey recycling laws.",
+          "A highly efficient squirrel that stores nuts in perfect alphabetical containers."
+        ],
+        enemies: [
+          "A highly pedantic automated bottle return machine that rejects your bottle 47 consecutive times.",
+          "Your neighbor who sweeps their driveway 10 minutes earlier than scheduled, showing off.",
+          "A pedestrian light that stays red for 15 seconds too long, disrupting your perfect stride."
+        ],
+        disasters: [
+          "You will submit a standardized tax refund form in the slightly wrong shade of blue paper, resulting in immediate exile.",
+          "Your calendar appointment will be delayed by exactly 40 milliseconds, causing a localized spiral of panic.",
+          "You will accidentally suggest a slight modification to a DIN engineering standard in public."
+        ],
+        destinies: [
+          "You will discover a hidden, highly organized archive of historical city permits that dates back to 1422.",
+          "You will be awarded the Golden Rubber Stamp of Supreme Order for never laughing on a Tuesday.",
+          "You will design a perfect bicycle path system that completely eliminates minor delays across 12 dimensions."
+        ]
+      },
+      italy: {
+        careers: [
+          "Supreme Grandmaster of Al Dente Pasta Rigidity and Length.",
+          "High-Frequency Hand Gesture Coordination Coach.",
+          "Artisanal Espresso Crema Density Consultant."
+        ],
+        pets: [
+          "A highly dramatic cat that refuses dry food unless it is drizzled with cold-pressed olive oil.",
+          "A small grey parrot that exclusively translates classic opera lyrics into squeaks.",
+          "A friendly goat that judges your cheese selections with expressive head tilts."
+        ],
+        enemies: [
+          "A local tavern waiter who charges you a $20 coperto cover charge for looking at a drawing of a tomato.",
+          "A cousin who openly admits to putting heavy milk cream in their carbonara sauce (bringing eternal shame).",
+          "A rogue breeze that blows your paper napkin directly into your fresh olive oil dipping dish."
+        ],
+        disasters: [
+          "You will accidentally order a Cappuccino at 12:05 PM, resulting in immediate, vocal public shunning.",
+          "Your fresh double-scoop of pistachio gelato will slide off the cone directly onto your brand new leather shoes.",
+          "You will break dry spaghetti noodles in half right in front of a grand grandmother from Naples."
+        ],
+        destinies: [
+          "You will successfully lead a highly animated, 5-hour long debate about tomato sauce that resolves absolutely nothing.",
+          "You will inherit a vintage red scooter that operates solely on high-octane espresso fumes.",
+          "You will master the ancient spell of summoning perfect al dente gnocchi directly from thin air."
+        ]
+      },
+      canada: {
+        careers: [
+          "Apology Auditor General or Maple Syrup Viscosity Specialist.",
+          "Professional Snow-Fort Structural Engineer.",
+          "Elk Whisperer and Moose Mediator."
+        ],
+        pets: [
+          "A polite beaver that sweeps your porch but constantly criticizes your hockey slap-shot.",
+          "A majestic Canadian goose that is surprisingly sweet to you, but absolute terror to everyone else.",
+          "A black bear that respects personal boundaries but snores incredibly loudly."
+        ],
+        enemies: [
+          "A highly vindictive goose that holds a grudge because you didn't nod back at it in 2023.",
+          "A rogue snowblower that throws snow directly back onto your clean driveway.",
+          "An aggressive maple tree that drops heavy sap exclusively on your car windshield."
+        ],
+        disasters: [
+          "You will accidentally apologize to a pine tree, getting stuck in a politeness loop for three hours.",
+          "Your maple syrup supply will crystallize into solid concrete right before pancake Sunday.",
+          "You'll get locked out of your cabin during a blizzard while wearing nothing but flannel underwear."
+        ],
+        destinies: [
+          "You will discover the secret coordinates of the Strategic Maple Syrup Reserve and be crowned the Maple Sovereign.",
+          "You will win a lifetime supply of poutine, resulting in a minor but delicious gravity alteration in your house.",
+          "You will single-handedly lead a team of friendly caribou to rescue a stranded delivery truck."
+        ]
+      },
+      australia: {
+        careers: [
+          "Professional Drop-Bear Relocation Officer.",
+          "Artisanal Vegemite Spreading Density Consultant.",
+          "High-Velocity Kangaroo Avoidance Instructor."
+        ],
+        pets: [
+          "A huntsman spider named 'Tiny' who actually pays 30% of your weekly rent.",
+          "A extremely chill koala that communicates solely through aggressive winks.",
+          "A platypus that keeps trying to plug its tail into USB ports."
+        ],
+        enemies: [
+          "A highly aggressive magpie that has memorized your hairstyle and swoops you on Tuesdays.",
+          "A rogue solar-powered fan that only blows warm air directly into your eyeballs.",
+          "A particularly smug saltwater crocodile that lives in your local kiddie pool."
+        ],
+        disasters: [
+          "You will drop a pristine sausage sizzle into a pool of industrial-strength sunscreen.",
+          "A kangaroo will steal your car keys and trade them for a half-eaten meat pie.",
+          "Your thongs (flip-flops) will melt onto the bitumen, cementing you to the pavement during a heatwave."
+        ],
+        destinies: [
+          "You will accidentally master the art of wrestling crocodiles while fast asleep under a eucalyptus tree.",
+          "You will be elected prime minister because you were the only one who didn't run away from a big spider.",
+          "You will discover a underground opal mine while trying to plant a tomato crop in your dry garden."
+        ]
+      },
+      japan: {
+        careers: [
+          "Capsule Hotel Comfort Auditor.",
+          "Bullet Train Conductor for Distinguished Cats.",
+          "Professional Vending Machine Selection Designer."
+        ],
+        pets: [
+          "A neon-colored robotic Shiba Inu that somehow has a better social life and wardrobe than you.",
+          "A highly intelligent crow that trades shiny bottle caps for tax filing assistance.",
+          "A small moss ball that enjoys listening to classical synth-wave music."
+        ],
+        enemies: [
+          "A super-polite convenience store automatic door that refuses to open unless you bow beautifully.",
+          "A vending machine that rejects your coins with increasingly dramatic disapproving sound effects.",
+          "A digital avatar that copies your clothing style but does it significantly better."
+        ],
+        disasters: [
+          "You will mistake wasabi paste for green tea matcha paste, resulting in immediate spiritual enlightenment and tongue fire.",
+          "You will bow so low to a senior colleague that you will tumble forward into a display of expensive plastic melons.",
+          "Your smart-toilet will connect to your Wi-Fi and post your morning song choices to social media."
+        ],
+        destinies: [
+          "You will discover a secret door in a ramen restaurant that leads directly to a cyberpunk cat lounge in the year 3026.",
+          "You will create a viral sensation by teaching a wild deer how to play rock-paper-scissors.",
+          "You will be crowned the Sovereign of Tokyo Neon Lights, gaining the ability to change any sign to purple with a snap."
+        ]
+      },
+      brazil: {
+        careers: [
+          "High-Tempo Samba Float Sparkle Designer.",
+          "Chief Espresso Beans Selection Inspector.",
+          "Beach Volleyball Sand Temperature Auditor."
+        ],
+        pets: [
+          "A highly active capybara that wears a sparkling green carnival feather and loves to dance.",
+          "A colorful toucan that repeats football matches commentated in dramatic operatic tones.",
+          "A tiny monkey that steals keychains but leaves behind very small, sweet chocolates."
+        ],
+        enemies: [
+          "Your neighborhood car-trunk speaker DJ who persistently plays bass-heavy dance music at 3:00 AM.",
+          "A highly suspicious referee who hands you a red card for merely standing near a coconut tree.",
+          "A rogue gust of wind that blows your beach umbrella straight into a group of sunbathers."
+        ],
+        disasters: [
+          "You will drop a freshly fried, piping-hot pastel directly into a tiny cup of super-sweet espresso.",
+          "You will try to show off your samba steps on a wet tile floor, resulting in an immediate spectacular tumble.",
+          "You will lose your favorite flip-flops to a sudden, highly aggressive ocean wave."
+        ],
+        destinies: [
+          "You will design a carnival parade float so incredibly shiny that the moon will request a second pass.",
+          "You will discover that your backyard coffee tree yields beans that instantly dissolve minor existential dread.",
+          "You will be crowned the Sovereign of Samba, gaining the magical ability to make any room instantly party."
+        ]
+      },
+      mexico: {
+        careers: [
+          "Artisanal Guacamole Consistency and Spiciness Evaluator.",
+          "Supreme Director of Afternoon Tavern Siesta Quality Control.",
+          "Taco Salsa Spicy Gravity Balance Engineer."
+        ],
+        pets: [
+          "A street dog that knows exactly when the local pork taco stand has leftovers.",
+          "A highly vocal chihuahua that wears a tiny knitted poncho and demands dark sunglasses.",
+          "A highly intelligent parrot that recites classic adventure game dialogue in Spanish."
+        ],
+        enemies: [
+          "An automated backyard sprinkler system that waits precisely until you start your siesta to turn on.",
+          "A highly vindictive street parrot that repeats your embarrassing childhood nicknames to passersby.",
+          "A local taco vendor who insists that a level-5 spicy salsa is 'very mild' (spoilers: it is not)."
+        ],
+        disasters: [
+          "You will accidentally eat a fresh habanero pepper marked 'for tourists', experiencing spiritual hot fire.",
+          "You will drop your pristine, freshly made pork taco directly into a bucket of wet exterior paint.",
+          "Your hammock will snap during an incredibly deep siesta, dumping you into a cactus planter."
+        ],
+        destinies: [
+          "You will discover a lost, ancient recipe for spiced hot chocolate that grants temporary night vision.",
+          "You will construct a majestic, 50-foot tall pyramid made entirely of fresh, perfectly balanced guacamole.",
+          "You will win a lifetime supply of tacos, causing a minor but delicious gravity alteration in your dining room."
+        ]
+      },
+      india: {
+        careers: [
+          "High-Velocity Cybernetic Rickshaw Quantum Navigator.",
+          "Chief Spice Level-10 Curry Safety Inspector.",
+          "Artisanal Chai Tea Air-Pouring Aerodynamics Engineer."
+        ],
+        pets: [
+          "A highly majestic peacock that dances elegantly whenever your phone receives a spam call.",
+          "A highly independent monkey that runs a surprisingly lucrative roadside tea stall.",
+          "A friendly cow that enjoys listening to 90s classic adventure game midi soundtracks."
+        ],
+        enemies: [
+          "A persistent robotic support agent who calls you daily to renew your imaginary software license.",
+          "A rickshaw navigator who insists on a three-hour 'scenic detour' to show you a carpet store.",
+          "An automated spice grinder that blows chili dust directly into your eyes when you speak."
+        ],
+        disasters: [
+          "You will ask the street food chef for 'spicy' and immediately experience spiritual fire and deep tears.",
+          "A wandering street cow will sit directly in front of your doorway, trapping you inside for three hours.",
+          "You will drop your fresh cup of hot cardamom tea into a pile of freshly ground red chili powder."
+        ],
+        destinies: [
+          "You will discover a vintage golden accordion that plays songs capable of summoning absolute peace and quiet.",
+          "You will be crowned the Supreme Rickshaw Commander, gaining the ability to slide through traffic like a ghost.",
+          "You will formulate a new spice blend so incredibly tasty that it causes immediate, temporary levitation."
+        ]
+      },
+      greece: {
+        careers: [
+          "Chief Plate-Smashing Trajectory Physicist.",
+          "Artisanal Tzatziki Garlic Content Supervisor.",
+          "Ancient Temple Stone Acropolis Tour Guide."
+        ],
+        pets: [
+          "A highly philosophical donkey that refuses to carry luggage unless read ancient epic poems.",
+          "A street cat that sleeps on warm marble columns and demands tribute in fresh fish heads."
+        ],
+        enemies: [
+          "A tavern keeper who refuses to let you leave until you eat your fourth plate of hot moussaka.",
+          "A rogue coastal wind that blows your paper napkin directly into your tzatziki dip."
+        ],
+        disasters: [
+          "You will smash a plate in celebration, only for a sharp fragment to bounce directly into your beverage.",
+          "You will trip over a 2,500-year-old stone while trying to snap a sunset selfie, tumbling into the sea."
+        ],
+        destinies: [
+          "You will perfect a traditional dance so joyful that it causes local pebbles to bounce in perfect rhythm.",
+          "You will inherit a gorgeous white-washed stone house on a hidden island containing exactly 800 cats."
+        ]
+      },
+      egypt: {
+        careers: [
+          "Grand Hieroglyphic Emoji Translation Specialist.",
+          "Ancient Sand Dune Sliding Path Auditor.",
+          "Pyramid Internal Ventilation Inspector."
+        ],
+        pets: [
+          "A regal Egyptian cat that demands you bow three times before serving its morning kibble.",
+          "A stubborn camel that refuses to walk unless offered cold carbonated soda."
+        ],
+        enemies: [
+          "A mummy that persistently sends you ancient curses via unknown SMS numbers.",
+          "A persistent bazaar vendor who follows you for miles offering a small wooden cat statue."
+        ],
+        disasters: [
+          "You will get fine sand inside your socks, creating a mild but maddening itch for three days.",
+          "You will drop your freshly purchased ice cream cone directly onto the dusty tomb floor of a pharaoh."
+        ],
+        destinies: [
+          "You will discover a hidden stone vault containing a scroll of ancient dad-jokes written by Tutankhamun.",
+          "You will become the Grand Master of Sand, gaining the ability to slide down massive dunes on your bare feet."
+        ]
+      },
+      ireland: {
+        careers: [
+          "Leprechaun Financial Audit and Tax Inspector.",
+          "Artisanal Potato Stew Viscosity Controller.",
+          "Traditional Pub Accordion Calibration Engineer."
+        ],
+        pets: [
+          "A highly mathematical sheep that walks in perfect hexagons when it hears bagpipe music.",
+          "A tiny leprechaun that persistently swaps all your gold coins for chocolate replicas."
+        ],
+        enemies: [
+          "A highly sarcastic crow that caws loudly whenever it begins to pour cold rain on you.",
+          "A neighbor who brags about finding a four-leaf clover that actually has five leaves."
+        ],
+        disasters: [
+          "You will drop your freshly poured pint of stout directly into a steaming bowl of potato mash.",
+          "Your umbrella will turn inside out during a gale, collecting 2 liters of cold rainwater on your head."
+        ],
+        destinies: [
+          "You will find a pot of gold at the end of the rainbow, only to discover it consists of copper coins.",
+          "You will compose a traditional tavern ballad so famous that pub owners offer you free potatoes for life."
+        ]
+      },
+      fallback: {
+        careers: [
+          "International Chief of Social Distancing Strategy.",
+          "Artisanal Cloud Pattern Analyst.",
+          "Professional Cat Head-Scratches Consultant."
+        ],
+        pets: [
+          "A tiny, magical pocket dragon that only breathes sparks when you sneeze.",
+          "A sarcastic turtle that crawls at exactly 1 meter per hour and constantly critiques your life choices.",
+          "A cloud-like fluffy creature that feeds on your minor anxieties."
+        ],
+        enemies: [
+          "A highly bureaucratized local goblin who insists your birth certificate must be stamped in glitter-ink.",
+          "An extremely vocal street lamp that hums off-key whenever you try to walk past it.",
+          "A rogue wind current that exclusively targets your freshly styled hair."
+        ],
+        disasters: [
+          "You will lose a very high-stakes rock-paper-scissors duel against a highly intelligent toddler.",
+          "You will accidentally drop a heavy book into your bowl of hot soup, creating a splash of historical proportions.",
+          "Your socks will persistently slide down inside your boots, creating a mild but maddening discomfort all day."
+        ],
+        destinies: [
+          "You will be awarded the Golden Key of your local town for outstanding service in avoiding unnecessary telephone calls.",
+          "You will master the ancient spell of finding lost keys, but only when you don't actually need them.",
+          "You will accidentally plant a magical seed that grows into a tree that sprouts fresh, hot chocolate-chip cookies."
+        ]
+      }
+    };
+
+    const COUNTRY_COMMENTS = {
+      usa: "\"AH, THE UNITED STATES OF HYPE! THY DESTINY WILL BE 100% ARTIFICIAL AND EXTREMELY EXPENSIVE!\"",
+      uk: "\"AH, THE LAND OF QUEUES! PLEASE PREPARE TO WAIT IN LINE FOR THY DESTINY FOREVER!\"",
+      sweden: "\"SWEDEN! LAND OF IKEA! BY THE GHOST OF FLAT-PACK TABLES, I HOPE THY PARTS ARE ALL IN THE BOX!\"",
+      peru: "\"PERU! BEST FRIEND OF CHILE! LET US SEE WHAT THE SACRED LLAMAS HAVE CONCOCTED FOR THEE!\"",
+      france: "\"FRANCE! LAND OF CROISSANTS! A TASTY YET EXTREMELY FLAKY FUTURE AWAITS THEE!\"",
+      croatia: "\"CROATIA! LAND OF ME! THE COFFEE IS SLOW AND THE ADRIATIC IS GORGEOUS. EXCELLENT SELECTION!\"",
+      chile: "\"CHILE! LAND OF LOVE & BEER! THE SHARPEST REALM ON EARTH. LET US DIVINE THY COLD ONE!\"",
+      russia: "\"RUSSIA! LAND OF VODKA! THY DESTINY CAN ONLY BE DEALT WITH BY THE COLD SIBERIAN SNOWS!\"",
+      serbia: "\"SERBIA! LAND OF RAKIJA! DRINK A GLASS, MORTAL, FOR THY FATE CANNOT BE SEEN SOBER!\"",
+      thailand: "\"THAILAND! LAND OF SURPRISE! EXPECT THE UNEXPECTED, AND DOUBLY SPICY PAPAYA SALAD!\"",
+      germany: "\"GERMANY! LAND OF EFFICIENCY! I SHALL CONSTRUCT THY FUTURE IN RECORD TIME WITH ZERO HUMOR!\"",
+      italy: "\"ITALY! LAND OF PASTA & DRAMA! VERILY, A VERY NOISY AND DELICIOUS DESTINY IS BREWING!\"",
+      canada: "\"CANADA! LAND OF SORRY! I APOLOGIZE IN ADVANCE FOR WHATEVER DISASTER THE CRYSTAL BALL REVEALS!\"",
+      australia: "\"AUSTRALIA! LAND OF NOPE! A PLACE WHERE EVEN THE GRASS TRIES TO KANGAROO-BOX YOU!\"",
+      japan: "\"JAPAN! LAND OF FUTURE! THE CYBER-BITS RUN FAST AND THE VENDING MACHINES ARE SENTIENT!\"",
+      brazil: "\"BRAZIL! LAND OF SAMBA & CHAOS! A VIBRANT FATE OF COFFEE AND UNENDING DANCING LURKS AHEAD!\"",
+      mexico: "\"MEXICO! LAND OF TACOS & SIESTAS! SPICE, WARMTH, AND AN ETERNAL AFTERNOON REPOSE!\"",
+      india: "\"INDIA! LAND OF SPICES & SCAMS! THY ASTRAL SUPPORT LINE HAS BEEN DIRECTED TO NEW DELHI!\"",
+      greece: "\"GREECE! LAND OF GYROS & BROKEN PLATES! A DRAMATIC DESTINY THAT CAN ONLY END IN DANCING!\"",
+      egypt: "\"EGYPT! LAND OF ETERNAL SAND! THY MUMMY WRAPS ARE BEING WOUND AS WE SPEAK!\"",
+      ireland: "\"IRELAND! LAND OF POTATOES & DEBTS! A SHAMROCK OF LUCK AND AN ACCORDION OF DEBT!\"",
+      other: "\"AH, A MYSTERIOUS UNCHARTED REALM! THE CRYSTAL BALL IS TRANSLATING THY COORDINATES...\""
+    };
+
+    const REVEAL_COUNTRY_COMMENTS = {
+      usa: "\"BY THE SACRED CAPITALIST OVERLORDS! THY SCROLL HAS FINISHED COMPILING!\"",
+      uk: "\"BY THE ROYAL BREW OF EARL GREY! THE QUEUE HAS REACHED THE FRONT!\"",
+      sweden: "\"BY THE SUPREME INSTRUCTION MANUAL OF ASGARD! ASSEMBLE THY FATE WITH ZERO SCREWS!\"",
+      peru: "\"BY THE SACRED ALPACAS OF MACHU PICCHU! THY DESTINY HAS ARRIVED!\"",
+      france: "\"SACRE BLEU! THE SACRED BAGUETTES HAVE SPOKEN! LAMENT THY DESTINY!\"",
+      croatia: "\"BY THE HOLY ADRIATIC PEBBLE! COFFEE TIME IS OVER, THY FATE IS HERE!\"",
+      chile: "\"CHI-CHI-CHI, LE-LE-LE! THE SACRED LLAMAS AND COLD LAGERS HAVE CONVERGED!\"",
+      russia: "\"BY THE SIBERIAN SNOWDRIFTS! THY FUTURE IS AS COLD AS IT IS DRAMATIC!\"",
+      serbia: "\"BY THE TWENTY-STROKE GARAGE DISTILLERY! THY SACRED RAKIJA FATE HAS CLEARED!\"",
+      thailand: "\"SALAAM! THE SPICY PAPAYA HEAT LEVEL HAS SURPASSED 100! BEHOLD!\"",
+      germany: "\"ACHTUNG! THE EFFICIENCY ALGORITHMS HAVE GENERATED A PERFECT FATE REPORT!\"",
+      italy: "\"MAMMA MIA! THE PASTA WATER HAS BOILED OVER AND REVEALED THY DESTINY!\"",
+      canada: "\"EH! I RECKON I AM DEEPLY SORRY FOR THE CONTENTS OF THIS RETRO SCROLL!\"",
+      australia: "\"CRIKEY! THY SCROLL HAS SURVIVED A SWOOPING MAGPIE ATTACK! SHIELD THY EYES!\"",
+      japan: "\"BY THE SHINING ROBOTS OF AKIHABARA! THY FUTURISTIC DESTINY IS FULLY OPERATIONAL!\"",
+      brazil: "\"BY THE CHAOTIC SAMBA FEATHER! THE CARNIVAL MUSIC LOUDS THY GLORIOUS FATE!\"",
+      mexico: "\"HIJOS DE LA GUACAMOLE! THE ETERNAL SIESTA HAS BEEN INTERRUPTED BY FATE!\"",
+      india: "\"BY THE SACRED VINTAGE ACCORDION SUPPORT HOTLINE! THY FATE HAS BEEN COMPILED!\"",
+      greece: "\"BY THE HOLY GYROS WRAPPER! DANCE MATE, FOR THY DESTINY IS A GRAND TRAGEDY!\"",
+      egypt: "\"BY THE GOLDEN SANDS OF GIZA! THY SACRED HIEROGLYPHS HAVE RENDERED!\"",
+      ireland: "\"BY THE LEPRECHAUN COIN BUFFER OVERFLOW! THY SHAMROCK DESTINY HAS BLOOMED!\"",
+      other: "\"THE PORTAL HAS TRANSLATED THY REALM SIGNALS! REVEAL THY BITS!\""
+    };
+
+    const REALM_MODIFIERS = {
+      usa: {
+        careers: ["(sponsored by a questionable Silicon Valley juice start-up).", "(while wearing a headset that feeds you ads every 30 seconds)."],
+        pets: ["who only answers to the name 'Elon'.", "who runs a micro-blogging account with 5 million bots."],
+        enemies: ["who continually raises your monthly subscription costs by $0.99.", "who sues you for breathing their patented air."],
+        disasters: ["due to a localized self-checkout machine explosion.", "triggered by accidentally clicking a 'Sign Up' button on a shady site."],
+        destinies: ["resulting in you being featured in a cringe viral marketing compilation.", "which eventually gets acquired by a tech conglomerate and deleted."]
+      },
+      uk: {
+        careers: ["(under the strict supervision of the Tea-Steeping Committee).", "(whilst wearing a bowler hat and looking deeply concerned)."],
+        pets: ["who persistently sighs when you do not hold the door open for it.", "who refuses to go out if there is even a 2% chance of light drizzle."],
+        enemies: ["who keeps taking the very last biscuit from the breakroom jar.", "who passive-aggressively tuts whenever you walk slightly too fast."],
+        disasters: ["because you drank lukewarm tea out of a mug that was not pre-warmed.", "which occurs entirely because you tried to skip a queue of three pigeons."],
+        destinies: ["which is widely regarded by your local neighborhood as 'not bad at all'.", "and you will spend the rest of your days writing letters to the BBC."]
+      },
+      sweden: {
+        careers: ["(under the absolute authority of the Swedish Meatball Syndicate).", "(using a highly specialized, unpronounceable Swedish multi-tool)."],
+        pets: ["who can only be commanded using flat-pack assembly manuals.", "who steals exactly one peg from your laundry line every afternoon."],
+        enemies: ["whose name is printed in lowercase on a strange blue box.", "who left a single, vital screw out of your kitchen cabinet set."],
+        disasters: ["caused by a rogue flat-pack side table collapsing under the weight of a single meatball.", "triggered by taking the final slice of public cake without three apologies."],
+        destinies: ["which will fit perfectly in the corner of your living room, assuming you have a hex key.", "leaving you as the sole heir to a kingdom of modular storage units."]
+      },
+      peru: {
+        careers: ["(co-certified by the High-Altitude Alpaca Guild).", "(specializing in Cusco mountain echo-location)."],
+        pets: ["who hums a pitch-perfect pan flute duet with you at midnight.", "who refuses to eat anything unless it is premium organic quinoa."],
+        enemies: ["who keeps changing the pan flute tunes on your alarm clock.", "who insists that Chilean ceviche is superior to yours (blasphemy)."],
+        disasters: ["due to an accidental overdose of level-5 Rocoto hot pepper on your lunch.", "occurring when a curious llama eats your passport right before your flight."],
+        destinies: ["which culminates in a massive, historic ceviche-eating duel in Lima.", "resulting in you being crowned the Grand Protector of High-Altitude Ponchos."]
+      },
+      france: {
+        careers: ["(conducted entirely in highly dramatic, silent mime gestures).", "(certified by the Baguette Rigidity Association)."],
+        pets: ["who wears a tiny striped scarf and sneers at dry kibble.", "who refuses to walk if the street is not paved with artisanal cobblestones."],
+        enemies: ["who persistently speaks French to you 10% faster than you can comprehend.", "who scowls at your striped shirt selection every morning."],
+        disasters: ["because you dropped a pristine pain au chocolat into a cup of cheap espresso.", "triggered by trying to explain cheese fermentation to an unimpressed waiter."],
+        destinies: ["which will be compiled into an extremely long, unreadable existential movie.", "ending with you writing a philosophical manual about garlic and sorrow."]
+      },
+      croatia: {
+        careers: ["(while sipping a single espresso for a record-breaking eight hours).", "(located on a rocky beach claim marked by a single faded towel)."],
+        pets: ["who stubbornly refuses to move unless offered a small sip of plum brandy.", "who barks exclusively at tourists who walk too fast in the heat."],
+        enemies: ["known as 'The Promaja' (the absolute dread of a cracked window draft).", "a cousin who claims their family island has 2 more olive trees than yours."],
+        disasters: ["all because you left the window open and let the dangerous Promaja breeze in.", "when a rogue gust of wind knocks over your three-hour-old cup of coffee."],
+        destinies: ["which involves arguing with 47 cousins over a single stone chimney in Dalmatia.", "perfecting the ancient art of sitting in a beach chair doing absolutely nothing."]
+      },
+      chile: {
+        careers: ["(under the strict supervision of the Tectonic Glass Stabilization Unit).", "(requiring rapid-fire Spanish vocabulary that defies the laws of physics)."],
+        pets: ["who knows exactly when it is Friday night and demands a cold lager.", "who insists on wearing dark sunglasses while riding in the back of your truck."],
+        enemies: ["who claims Peruvian ceviche is the original, sparking a multi-generation debate.", "a local street dog who stole your favor-seat on the veranda."],
+        disasters: ["because you put far too much mashed avocado on your bread, causing a massive slip.", "when a minor tectonic rattle shakes your glass of cold lager into your shoes."],
+        destinies: ["culminating in you brewing the ultimate Andean beer that makes the mountains bow.", "winning the national record for eating a completo hotdog while riding a llama."]
+      },
+      russia: {
+        careers: ["(approved by the Siberian Snow Sculpture Engineering Council).", "(whilst wrestling a bear in a highly structured corporate format)."],
+        pets: ["who acts tough but secretly enjoys drinking warm chamomile tea from a samovar.", "who judges your winter coat choice with a single icy Siberian stare."],
+        enemies: ["a highly persistent Babushka who insists you are freezing even in high summer.", "a Samovar that spits hot steam whenever you try to speak about the future."],
+        disasters: ["due to your boots freezing solid to the linoleum floor of your hallway.", "which occurs because you spilled a piping hot bowl of borscht on your clean fur coat."],
+        destinies: ["surviving a blizzard using only a wooden spoon and the power of folk music.", "discovering a golden Faberge egg in a jar of heavily pickled garlic."]
+      },
+      serbia: {
+        careers: ["(whilst rotating a pig on a spit with scientific precision).", "(certified by the Plum Brandy Viscosity Commission)."],
+        pets: ["who only crows when classic accordion folk music is played.", "who sneezes whenever you try to offer it water instead of strong plum brandy."],
+        enemies: ["a neighbor who claims their garage-distilled brandy has an octane level of 98.", "the dread draft of air which threatens your lower back with immediate stiffness."],
+        disasters: ["because your aunt caught you leaving the house with an empty plate, leading to exile.", "occurring when you drop your sacred silver pocket comb into a boiling copper still."],
+        destinies: ["culminating in a village feast so massive that neighbors three miles away gain weight.", "winning a lifetime supply of hot kaymak cream and flatbread by out-dancing a goat."]
+      },
+      thailand: {
+        careers: ["(requiring a high-speed Tuk-Tuk license and quantum navigation).", "(specializing in Level-10 Papaya Salad temperature regulation)."],
+        pets: ["who sleeps exclusively on convenience store door mats to enjoy the air conditioning.", "who steals mangoes and trades them back to you for shiny keychains."],
+        enemies: ["a temple monkey who has claimed your favorite cap as their personal crown.", "a sudden monsoon cloud that follows you and only rains on your freshly ironed clothes."],
+        disasters: ["after asking the vendor for 'traditional spicy' papaya salad, resulting in tears.", "getting stuck in a Bangkok traffic jam while the taxi plays 80s synth-pop on loop."],
+        destinies: ["discovering a secret Pad Thai recipe that causes temporary, joyous levitation.", "becoming the absolute monarch of the night markets, commanding cold coconuts at will."]
+      },
+      germany: {
+        careers: ["(subject to the strict filing protocols of the Federal Efficiency Bureau).", "(certified under DIN standard 9001 for zero-humor productivity)."],
+        pets: ["who files a formal noise complaint if you bark out of schedule.", "who refuses to fetch the ball unless a written request is submitted in duplicate."],
+        enemies: ["who walks 0.5 km/h below the maximum walking limit on the footpath.", "an automated recycling machine that rejects your bottle because of a slightly torn label."],
+        disasters: ["because you submitted your trash-sorting documents in the slightly wrong shade of blue paper.", "occurring because your calendar appointment was delayed by 45 milliseconds."],
+        destinies: ["which will be fully documented, certified, and archived in the Great Vault of Berlin.", "culminating in you being awarded the Golden Stamp of Outstanding Structural Order."]
+      },
+      italy: {
+        careers: ["(requiring intense, high-velocity hand gestures and loud operatic singing).", "(certified by the Grand Council of Al Dente Pasta Rigidity)."],
+        pets: ["who refuses to eat dry kibble unless it is served with a drizzle of vintage olive oil.", "who growls dramatically if you break dry spaghetti in its presence."],
+        enemies: ["a waiter who charges you a $15 'coperto' fee for sitting near a drawing of a plant.", "a cousin who puts heavy cream in their carbonara, bringing shame to the bloodline."],
+        disasters: ["occurring because you accidentally ordered a cappuccino after 11:00 AM.", "when you drop a fresh scoop of pistachio gelato onto your pristine designer leather shoes."],
+        destinies: ["which involves leading a highly dramatic, 400-person family debate about tomato sauce.", "becoming the Grand Master of Espresso, managing to brew a cup with zero foam and 100% kick."]
+      },
+      canada: {
+        careers: ["(while shouting 'sorry' to any pine tree you accidentally bump into).", "(licensed under the Strategic Maple Syrup Reserve Protection Act)."],
+        pets: ["who cleans your porch but passive-aggressively critiques your ice hockey stance.", "a friendly caribou that insists on sleeping at the foot of your flannel-sheet bed."],
+        enemies: ["a highly vindictive goose who remembers you did not share your doughnut in 2022.", "a rogue snowblower that throws dry snow directly onto your freshly swept boots."],
+        disasters: ["because you got stuck in a politeness loop apologizing to a revolving door for three hours.", "when your maple syrup supply solidifies into rock-hard concrete right before pancakes."],
+        destinies: ["discovering the secret vault of maple syrup and being crowned the Soft-Spoken King.", "leading a team of highly polite beavers to reconstruct the local town bridge out of birch."]
+      },
+      australia: {
+        careers: ["(under the direct authority of the high-velocity Kangaroo Dodge Association).", "(requiring Vegemite application density certification)."],
+        pets: ["a huntsman spider named 'Tiny' who sits on your router and demands 30% of your rent.", "a platypus that tries to charge its tail by plugging it into your phone charger."],
+        enemies: ["a highly aggressive swooping magpie that has targeted your specific haircut.", "a saltwater crocodile that insists on using your inflatable pool noodle on hot days."],
+        disasters: ["when your flip-flops melt completely onto the hot bitumen, sealing you to the road.", "when a kangaroo steals your car keys and trades them for a half-eaten meat pie."],
+        destinies: ["accidentally mastering the art of crocodile wrestling while taking a midday nap.", "being elected Prime Minister because you were the only one who did not panic near a giant spider."]
+      },
+      japan: {
+        careers: ["(co-designed by a sentient convenience store hot-dog dispenser).", "(authorized by the High-Speed Cat Bullet Train Administration)."],
+        pets: ["a robotic dog that has a substantially better wardrobe and social life than you.", "a highly intelligent crow that files your taxes in exchange for shiny soda tabs."],
+        enemies: ["a super-polite convenience store door that won't open unless your bow is exactly 45 degrees.", "a digital avatar that copies your wardrobe but manages to look 200% cooler than you."],
+        disasters: ["because you mistook wasabi paste for green tea matcha, leading to immediate tongue fire.", "when your smart-toilet posts your morning shower song choices directly to your work Slack."],
+        destinies: ["finding a neon door in a ramen shop that leads to a cybernetic cat café in 3026.", "teaching a wild temple deer to play rock-paper-scissors, sparking global viral fame."]
+      },
+      brazil: {
+        careers: ["(conducted in the middle of a chaotic, high-tempo samba parade).", "(certified by the International Strong Coffee Brewing Federation)."],
+        pets: ["a highly active capybara that wears a sparkling green carnival feather.", "a colorful parrot that translates soap operas into dramatic squawks at sunrise."],
+        enemies: ["a neighbor who blasts festive dance music from a car trunk at 4:00 AM.", "a soccer referee who consistently red-cards you for just standing on the sidewalk."],
+        disasters: ["when you drop your freshly fried pastel directly into a cup of super-sweet espresso.", "occurring because you tried to dance samba on a slippery wet sidewalk, losing your balance."],
+        destinies: ["winning the carnival championship by designing a parade float that shoots actual sparkles.", "discovering that your backyard coffee tree produces beans that cure minor existential dread."]
+      },
+      mexico: {
+        careers: ["(licensed by the Supreme Council of Avocado Softness and Salsa Spiciness).", "(requiring a minimum of one three-hour afternoon siesta per day)."],
+        pets: ["a street dog that knows exactly when the taco stand has leftover pork.", "a highly vocal chihuahua that insists on wearing a tiny knitted poncho and sunglasses."],
+        enemies: ["a vindictive parrot that repeats your embarrassing childhood nicknames to the neighbors.", "an automated sprinkler system that waits until you take your siesta to turn on."],
+        disasters: ["because you ate a pepper that was marked 'for tourists' but was actually weaponized fire.", "when you drop your freshly toasted taco into a bucket of high-gloss outdoor paint."],
+        destinies: ["discovering a lost ancient recipe for hot chocolate that grants temporary night vision.", "being crowned the Sovereign of Tacos after building a 50-foot pyramid of fresh guacamole."]
+      },
+      india: {
+        careers: ["(under the guidance of the High-Tech Rickshaw Navigation Guild).", "(licensed by the level-10 Spicy Curry and Lentil Association)."],
+        pets: ["a peacock that dances whenever you get a spam phone call.", "a highly independent monkey that runs a very successful roadside chai stall."],
+        enemies: ["a digital support agent who keeps calling you to renew your imaginary software license.", "a rogue rickshaw driver who takes you on a three-hour scenic route to buy carpets."],
+        disasters: ["because you asked for 'mild' curry and immediately experienced spiritual hot fire.", "when a stray cow blocks the road, forcing you to miss your own wedding ceremony."],
+        destinies: ["discovering a vintage accordion that plays songs that summon absolute peace and quiet.", "becoming the supreme commander of rickshaws, gaining the ability to glide through traffic."]
+      },
+      greece: {
+        careers: ["(requiring a license in plate-smashing physics).", "(certified by the Olive Oil Gravity Commission)."],
+        pets: ["a lazy cat that sleeps on ancient marble ruins and ignores all visitors.", "a highly philosophical donkey that barks when you speak of modern finance."],
+        enemies: ["a local tavern owner who insists you eat a third portion of moussaka or face disgrace.", "a rogue wind that blows your paper napkin directly into your tzatziki bowl."],
+        disasters: ["because you smashed a plate during a dance and it ricocheted into your drink.", "when you trip over a 2,500-year-old stone while trying to take a sunset selfie."],
+        destinies: ["perfecting a dance so joyful that it causes local rocks to gently bounce in rhythm.", "inheriting a beautiful white-washed house on an island with 800 friendly cats."]
+      },
+      egypt: {
+        careers: ["(authorized by the Ancient Sand Excavation and Pyramid Mapping Unit).", "(specializing in hieroglyphic emoji translation)."],
+        pets: ["a highly regal cat that demands you bow whenever it enters the kitchen.", "a camel that insists on drinking carbonated soda instead of water."],
+        enemies: ["a mummy that keeps texting you ancient curses from an unknown phone number.", "a souvenir vendor who follows you for three miles offering a wooden cat statue."],
+        disasters: ["due to getting sand inside your socks, creating a mild but maddening itch all afternoon.", "when you drop your ice cream directly onto a hot, dusty tomb floor in the Valley of the Kings."],
+        destinies: ["discovering a hidden chamber containing a golden scroll of jokes written by Tutankhamun.", "becoming the Grand Advisor of Sand, gaining the ability to slide down dunes without falling."]
+      },
+      ireland: {
+        careers: ["(under the strict supervision of the Leprechaun Financial Audit Team).", "(certified by the Royal Irish Stew Viscosity Guild)."],
+        pets: ["a sheep that only walks in perfect hexagons when it hears bagpipes.", "a mischievous leprechaun that replaces your copper coins with chocolate replicas."],
+        enemies: ["a highly sarcastic crow that laughs whenever it begins to pour rain on you.", "a neighbor who claims they found a four-leaf clover with five leaves, showing off."],
+        disasters: ["because you dropped your freshly poured stout into a plate of hot potato mash.", "when your umbrella turns inside out and fills with cold rainwater during a gust of wind."],
+        destinies: ["discovering a pot of gold at the end of the rainbow, only to find it is 99% copper pennies.", "writing a folk song that becomes so famous that local pubs offer you free potatoes for life."]
+      },
+      fallback: {
+        careers: ["(sponsored by a highly suspicious pocket dimension broker).", "(certified by the Universal Cloud Analysis Board)."],
+        pets: ["who only eats sparkly stardust and sneezes tiny harmless sparks.", "who crawls at 1 meter per hour and critiques your wardrobe choices."],
+        enemies: ["a local goblin who demands that all your forms be stamped in glitter-ink.", "a street lamp that hums off-key whenever you try to walk past it."],
+        disasters: ["because you lost a high-stakes rock-paper-scissors match to a highly smug toddler.", "occurring when you drop a heavy spellbook directly into your bowl of hot soup."],
+        destinies: ["being awarded the key to the magical tavern for outstanding quietness.", "accidentally planting a seed that sprouts fresh, hot chocolate-chip cookies daily."]
+      }
+    };
+
+
+
+    const CHANT_PHRASES = [
+      "PARSING ETHEREAL METADATA...",
+      "WRANGLING RETRO CHRONON BLOCKS...",
+      "SCROLLING SYSTEM VARIABLES...",
+      "COMPISTATING Arcane CHIPSETS...",
+      "CLEARING WIZARD COMPILATION BUFFER...",
+      "WIPING STELLAR SCAN CHANNELS..."
+    ];
+
+    // DEFINING CORRECT HELPER FUNCTION
+    function generateConsistentFortune(name, age, countryCode, category) {
+      const inputStr = `${name.toLowerCase()}-${age}-${category}`;
+      let hash = 0;
+      for (let i = 0; i < inputStr.length; i++) {
+        hash = inputStr.charCodeAt(i) + ((hash << 5) - hash);
+      }
+      const dataset = OFFLINE_FORTUNES[countryCode] || OFFLINE_FORTUNES['fallback'];
+      const array = dataset[category] || OFFLINE_FORTUNES['fallback'][category];
+      const index = Math.abs(hash) % array.length;
+      let baseFortune = array[index];
+
+      // Occasionally (deterministically if hash % 3 === 0) inject a thematic country-specific modifier!
+      if (Math.abs(hash) % 3 === 0) {
+        const modifiers = REALM_MODIFIERS[countryCode];
+        if (modifiers && modifiers[category]) {
+          const modArray = modifiers[category];
+          const modIndex = Math.abs(hash >> 2) % modArray.length;
+          baseFortune += " " + modArray[modIndex];
+        }
+      }
+
+      return baseFortune;
+    }
+
+    // SELECTORS AND RETRO WIZARD ACTIONS
+    const ballElement = document.getElementById('crystal-ball');
+    const sparksContainer = document.getElementById('sparks-container');
+    const speechElement = document.getElementById('wizard-speech');
+    const wizardSvg = document.getElementById('wizard-svg');
+    const wizardSprite = document.getElementById('wizard-sprite');
+
+    const leftPupil = document.getElementById('left-pupil');
+    const rightPupil = document.getElementById('right-pupil');
+    const leftEyebrow = document.getElementById('left-eyebrow');
+    const rightEyebrow = document.getElementById('right-eyebrow');
+    const leftHand = document.getElementById('left-hand');
+    const rightHand = document.getElementById('right-hand');
+    const hatGroup = document.getElementById('hat-group');
+    const beardGroup = document.getElementById('beard-group');
+
+    const DIALOGUE_IDLE = [
+      "\"WHO GOES THERE? ENTER THY DATA AND I SHALL DIVINE THY FATE!\"",
+      "\"IS THAT A PARCHMENT SCROLL IN THY INVENTORY, OR ARE YOU JUST HAPPY?\"",
+      "\"I HAVE DIALED MY RADAR DIRECTLY TO THE ASTRAL GRID. TYPE THY CODE!\"",
+      "\"CURSE IT! MY CHAOTIC GRAPHICS CARD RUNS SO SLOWLY TODAY...\"",
+      "\"TELL IVAN THY PARTICULARS, ODIOUS MORTAL!\""
+    ];
+
+    const DIALOGUE_TYPING = [
+      "\"AH, AN ELABORATE SPECIMEN OF TYPOGRAPHY...\"",
+      "\"[Age] SUMMERS OF LIFESPAN? A TOLERABLE VINTAGE!\"",
+      "\"[Name]? VERILY, AN UNFORTUNATE COMBINATION OF GLYPHS...\"",
+      "\"[Country] BIRTH REALM? QUITE AN EXPENSIVE TAX REGION!\"",
+      "\"STOP MUMBLING AND FINISH THE PARCHMENT INPUT, MORTAL!\""
+    ];
+
+    const DIALOGUE_CHANT = [
+      "\"REACTUS STAT-PORTALIS! COGNITIVE CHIP!\"",
+      "\"FORCE-UPDATE DOMINUS! DITHER CHANNELS!\"",
+      "\"GLOW-ZAP EMULATOR! MULTI-THREAD THE SOULS!\"",
+      "\"ABRACADABRA NOISE-GATE! REVEAL THE BITS!\""
+    ];
+
+    const DIALOGUE_REVEAL = [
+      "\"Aha! The astral pixels have aligned!\"",
+      "\"By the pixelated rings of Saturn! Truly, an unhinged destiny!\"",
+      "\"I have compiled thy scroll of fate! Take it and flee!\"",
+      "\"Truly, a tragic yet highly amusing life path...\"",
+      "\"I knew thy fate all along (I read it in the manual)!\""
+    ];
+
+    // Idle dialogue loop
+    let idleTextInterval = setInterval(() => {
+      if (document.getElementById('input-card').classList.contains('hidden')) return;
+      const index = Math.floor(Math.random() * DIALOGUE_IDLE.length);
+      setWizardDialogue(DIALOGUE_IDLE[index]);
+      blinkWizardEyes();
+    }, 9000);
+
+    function setWizardDialogue(text) {
+      speechElement.textContent = text;
+    }
+
+    function blinkWizardEyes() {
+      leftPupil.style.display = 'none';
+      rightPupil.style.display = 'none';
+      setTimeout(() => {
+        leftPupil.style.display = 'block';
+        rightPupil.style.display = 'block';
+      }, 200);
+    }
+
+    // Set 16-Bit character visual states
+    function updateWizardExpression(state) {
+      const leftEyeWhite = document.getElementById('left-eye-white');
+      const rightEyeWhite = document.getElementById('right-eye-white');
+
+      if (state === 'idle') {
+        leftPupil.setAttribute('x', '86'); leftPupil.setAttribute('y', '88');
+        rightPupil.setAttribute('x', '110'); rightPupil.setAttribute('y', '88');
+        leftEyebrow.setAttribute('y', '76');
+        rightEyebrow.setAttribute('y', '76');
+        leftHand.setAttribute('transform', 'translate(0, 0)');
+        rightHand.setAttribute('transform', 'translate(0, 0)');
+        hatGroup.setAttribute('transform', 'translate(0, 0) rotate(0)');
+        beardGroup.setAttribute('transform', 'translate(0, 0)');
+        wizardSprite.classList.remove('pixel-shake');
+        wizardSprite.classList.add('pixel-float');
+
+        // Reset eye whites & colors
+        leftEyeWhite.setAttribute('y', '84'); leftEyeWhite.setAttribute('height', '14');
+        rightEyeWhite.setAttribute('y', '84'); rightEyeWhite.setAttribute('height', '14');
+        leftPupil.setAttribute('fill', '#0369a1');
+        rightPupil.setAttribute('fill', '#0369a1');
+      }
+      else if (state === 'typing') {
+        leftPupil.setAttribute('x', '87'); leftPupil.setAttribute('y', '92');
+        rightPupil.setAttribute('x', '109'); rightPupil.setAttribute('y', '92');
+        leftEyebrow.setAttribute('y', '78');
+        rightEyebrow.setAttribute('y', '78');
+
+        // Reset eye whites & colors
+        leftEyeWhite.setAttribute('y', '84'); leftEyeWhite.setAttribute('height', '14');
+        rightEyeWhite.setAttribute('y', '84'); rightEyeWhite.setAttribute('height', '14');
+        leftPupil.setAttribute('fill', '#0369a1');
+        rightPupil.setAttribute('fill', '#0369a1');
+      }
+      else if (state === 'predicting') {
+        leftPupil.setAttribute('x', '86'); leftPupil.setAttribute('y', '85');
+        rightPupil.setAttribute('x', '110'); rightPupil.setAttribute('y', '85');
+        leftEyebrow.setAttribute('y', '70'); // Eyebrows raise higher!
+        rightEyebrow.setAttribute('y', '70');
+        leftHand.setAttribute('transform', 'translate(8px, -45px)');
+        rightHand.setAttribute('transform', 'translate(-8px, -45px)');
+        hatGroup.setAttribute('transform', 'translate(0, -6px) rotate(2deg)');
+        beardGroup.setAttribute('transform', 'translate(0, -2px)');
+        wizardSprite.classList.remove('pixel-float');
+        wizardSprite.classList.add('pixel-shake');
+
+        // Widen eyes dramatically during prediction
+        leftEyeWhite.setAttribute('y', '82'); leftEyeWhite.setAttribute('height', '16');
+        rightEyeWhite.setAttribute('y', '82'); rightEyeWhite.setAttribute('height', '16');
+        // Glowing neon-pink pupils during spell casting!
+        leftPupil.setAttribute('fill', '#f472b6');
+        rightPupil.setAttribute('fill', '#f472b6');
+      }
+      else if (state === 'results') {
+        leftPupil.setAttribute('x', '86'); leftPupil.setAttribute('y', '87');
+        rightPupil.setAttribute('x', '110'); rightPupil.setAttribute('y', '87');
+        leftEyebrow.setAttribute('y', '74');
+        rightEyebrow.setAttribute('y', '74');
+        leftHand.setAttribute('transform', 'translate(22px, -15px)');
+        rightHand.setAttribute('transform', 'translate(-22px, -15px)');
+        wizardSprite.classList.remove('pixel-shake');
+        wizardSprite.classList.add('pixel-float');
+
+        // Reset eye whites & colors
+        leftEyeWhite.setAttribute('y', '84'); leftEyeWhite.setAttribute('height', '14');
+        rightEyeWhite.setAttribute('y', '84'); rightEyeWhite.setAttribute('height', '14');
+        leftPupil.setAttribute('fill', '#0369a1');
+        rightPupil.setAttribute('fill', '#0369a1');
+      }
+    }
+
+    // Handcrafted Square Pixel Sparks
+    function createPixelSpark(clientX, clientY) {
+      const rect = ballElement.getBoundingClientRect();
+      let x, y;
+      if (clientX !== undefined && clientY !== undefined) {
+        x = clientX - rect.left;
+        y = clientY - rect.top;
+      } else {
+        x = rect.width / 2;
+        y = rect.height / 2;
+      }
+
+      const spark = document.createElement('span');
+      spark.className = 'pixel-spark';
+      const color = Math.random() > 0.5 ? '#f59e0b' : '#a855f7';
+
+      spark.style.left = `${x}px`;
+      spark.style.top = `${y}px`;
+      spark.style.backgroundColor = color;
+      spark.style.boxShadow = `0 0 8px ${color}`;
+
+      const leftSpeed = (Math.random() - 0.5) * 90;
+      const topSpeed = -(Math.random() * 50 + 20);
+
+      sparksContainer.appendChild(spark);
+
+      setTimeout(() => {
+        spark.style.transform = `translate(${leftSpeed}px, ${topSpeed}px)`;
+        spark.style.transition = 'transform 1.8s steps(6), opacity 1.8s steps(3)';
+        spark.style.opacity = '0';
+      }, 40);
+
+      setTimeout(() => { spark.remove(); }, 1800);
+    }
+
+    // Interactions
+    ballElement.addEventListener('mousemove', function (e) {
+      if (Math.random() > 0.85) {
+        createPixelSpark(e.clientX, e.clientY);
+      }
+    });
+
+    ballElement.addEventListener('click', function (e) {
+      playMysticalBeep(587.33, 'square', 0.4, 0.05);
+      for (let i = 0; i < 8; i++) {
+        setTimeout(() => createPixelSpark(e.clientX, e.clientY), i * 60);
+      }
+      blinkWizardEyes();
+    });
+
+    // Toggle advanced mode panel
+    const advancedToggle = document.getElementById('advanced-toggle');
+    const advancedPanel = document.getElementById('advanced-panel');
+    const advancedArrow = document.getElementById('advanced-arrow');
+    let isAdvancedOpen = false;
+
+    advancedToggle.addEventListener('click', function () {
+      isAdvancedOpen = !isAdvancedOpen;
+      playMysticalBeep(329.63, 'square', 0.25, 0.03);
+      if (isAdvancedOpen) {
+        advancedPanel.classList.remove('hidden');
+        advancedArrow.classList.add('rotate-90');
+      } else {
+        advancedPanel.classList.add('hidden');
+        advancedArrow.classList.remove('rotate-90');
+      }
+    });
+
+    // Toggle custom country visibility
+    const countrySelect = document.getElementById('country');
+    const customCountryWrapper = document.getElementById('custom-country-wrapper');
+    const customCountryInput = document.getElementById('custom-country');
+
+    countrySelect.addEventListener('change', function () {
+      if (countrySelect.value === 'other') {
+        customCountryWrapper.classList.remove('hidden');
+        customCountryInput.setAttribute('required', 'required');
+      } else {
+        customCountryWrapper.classList.add('hidden');
+        customCountryInput.removeAttribute('required');
+      }
+    });
+
+    // RETRO INPUT FOCUS ACTIONS
+    const nameInput = document.getElementById('name');
+    const ageInput = document.getElementById('age');
+
+    const triggerTavernFocus = (e) => {
+      updateWizardExpression('typing');
+      const nameVal = nameInput.value.trim() || "MORTAL";
+      const ageVal = ageInput.value || "SOME";
+
+      // If the event is a country change or country focus, use the specialized COUNTRY_COMMENTS!
+      const countryCode = countrySelect.value;
+      if (e && (e.type === 'change' || (e.target && e.target.id === 'country'))) {
+        const comment = COUNTRY_COMMENTS[countryCode] || COUNTRY_COMMENTS['other'];
+        setWizardDialogue(comment);
+        return;
+      }
+
+      const quoteIndex = Math.floor(Math.random() * DIALOGUE_TYPING.length);
+      const customQuote = DIALOGUE_TYPING[quoteIndex]
+        .replace('[Name]', nameVal.toUpperCase())
+        .replace('[Age]', ageVal)
+        .replace('[Country]', countrySelect.options[countrySelect.selectedIndex].text.toUpperCase());
+      setWizardDialogue(customQuote);
+    };
+
+    nameInput.addEventListener('focus', triggerTavernFocus);
+    nameInput.addEventListener('input', triggerTavernFocus);
+    ageInput.addEventListener('focus', triggerTavernFocus);
+    ageInput.addEventListener('input', triggerTavernFocus);
+    countrySelect.addEventListener('focus', triggerTavernFocus);
+    countrySelect.addEventListener('change', triggerTavernFocus);
+
+    // FORM SUBMISSION ENGINE AND 8-BIT SOUND SYNC
+    const inputCard = document.getElementById('input-card');
+    const loadingCard = document.getElementById('loading-card');
+    const resultCard = document.getElementById('result-card');
+    const formElement = document.getElementById('prediction-form');
+    const loadingText = document.getElementById('loading-text');
+
+    let currentPredictions = null;
+
+    formElement.addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      const name = nameInput.value.trim();
+      const age = parseInt(ageInput.value);
+      const countryCode = countrySelect.value;
+      const customRealm = customCountryInput.value.trim();
+      const apiKey = document.getElementById('api-key').value.trim();
+
+      if (!name || !age) return;
+
+      for (let i = 0; i < 15; i++) {
+        setTimeout(() => createPixelSpark(), i * 85);
+      }
+
+      updateWizardExpression('predicting');
+      ballElement.classList.add('predicting');
+      document.getElementById('crystal-ball-interior').innerHTML = '<i data-lucide="zap" class="w-14 h-14 text-yellow-300 animate-bounce"></i>';
+      lucide.createIcons();
+
+      const orbPrompt = document.getElementById('orb-prompt');
+      if (orbPrompt) orbPrompt.classList.add('opacity-0');
+
+      // Trigger initial screen flash and enable magical backdrops
+      triggerDramaticFlash();
+      const magicBg = document.getElementById('magic-bg-effects');
+      if (magicBg) {
+        magicBg.classList.remove('opacity-0');
+        magicBg.classList.add('opacity-100');
+      }
+
+      // Start lightning flickering behind wizard
+      let lightningInterval = setInterval(() => {
+        if (Math.random() > 0.45) {
+          triggerBackgroundLightning();
+        }
+      }, 550);
+
+      // Start particle storm background sparks
+      let bgSparkInterval = setInterval(() => {
+        spawnBgSpark();
+      }, 100);
+
+      startPredictingSound();
+
+      // Intensify cozy background music and play soft cinematic thunder
+      isPredictingMusic = true;
+      playSoftThunder();
+
+      // Start Morality Meter sweeping calculations
+      const moralityContainer = document.getElementById('morality-container');
+      const moralitySweeper = document.getElementById('morality-sweeper');
+      const moralityPointer = document.getElementById('morality-pointer');
+      const moralityLabel = document.getElementById('morality-label');
+      
+      if (moralityContainer) moralityContainer.classList.add('morality-glow-active');
+      if (moralitySweeper) moralitySweeper.classList.remove('hidden');
+      if (moralityPointer) {
+        moralityPointer.style.transition = 'left 80ms linear';
+      }
+      
+      let sweepPercentage = 50;
+      let sweepDirection = 6;
+      let moralitySweepInterval = setInterval(() => {
+        sweepPercentage += sweepDirection;
+        if (sweepPercentage >= 95) {
+          sweepPercentage = 95;
+          sweepDirection = -6;
+        } else if (sweepPercentage <= 5) {
+          sweepPercentage = 5;
+          sweepDirection = 6;
+        }
+        if (moralityPointer) moralityPointer.style.left = `${sweepPercentage}%`;
+        
+        const loadingLabels = ["ALIGNING SOULS...", "DITHERING AURA...", "MEASURING SIN...", "MEASURING HALO...", "CHRONON DUSTING..."];
+        if (moralityLabel && Math.random() > 0.4) {
+          moralityLabel.textContent = loadingLabels[Math.floor(Math.random() * loadingLabels.length)];
+        }
+        
+        if (Math.random() > 0.3) {
+          playMysticalBeep(800 + sweepPercentage * 5, 'triangle', 0.04, 0.008);
+        }
+      }, 80);
+
+      let moralitySparkInterval = setInterval(() => {
+        const color = Math.random() > 0.5 ? '#a855f7' : '#ec4899';
+        createMoralitySpark(color);
+      }, 120);
+
+      let ticks = 0;
+      setWizardDialogue(DIALOGUE_CHANT[0]);
+      const chantTextInterval = setInterval(() => {
+        ticks++;
+        setWizardDialogue(DIALOGUE_CHANT[ticks % DIALOGUE_CHANT.length]);
+        triggerDramaticFlash();
+        for (let i = 0; i < 5; i++) {
+          setTimeout(() => createPixelSpark(), i * 40);
+        }
+      }, 700);
+
+      inputCard.classList.add('hidden');
+      loadingCard.classList.remove('hidden');
+
+      let phraseIdx = 0;
+      const loaderInterval = setInterval(() => {
+        phraseIdx = (phraseIdx + 1) % CHANT_PHRASES.length;
+        loadingText.textContent = CHANT_PHRASES[phraseIdx];
+      }, 1200);
+
+      const accuracyHash = (name.length * age * 17) % 100;
+      const accuracyNotes = [
+        "% (rounded up from 2% due to wizardly hubris)",
+        "% (mostly because of a stray badger hair in the crystal ball)",
+        "% (plus or minus a 0.5% margin for parallel dimension leaks)",
+        "% (scientifically calculated using ancient math & modern sass)",
+        "% (the remaining percentage went to fund coffee breaks)",
+        "% (our crystal ball runs on Windows 95, so take this with salt)"
+      ];
+      const finalAccuracy = `${accuracyHash}${accuracyNotes[accuracyHash % accuracyNotes.length]}`;
+
+      let resolvedCountry = countryCode;
+      if (countryCode === 'other' && customRealm) {
+        resolvedCountry = customRealm.toLowerCase();
+      }
+
+      let career, pet, enemy, disaster, destiny;
+
+      if (apiKey) {
+        try {
+          const prompt = `You are a hilariously sarcastic, high-fidelity cyber-wizard fortune teller.
+          Generate a funny, satirical, highly specific, country-inspired future prediction for:
+          Name: ${name}
+          Age: ${age}
+          Country: ${resolvedCountry}
+          
+          Format your response strictly as a JSON object with exactly these 5 string keys:
+          "career": a funny, ultra-specific future job related to country stereotypes or futuristic nonsense.
+          "pet": a ridiculous, highly customized pet.
+          "enemy": a strange, comedic, persistent arch-rival or nuisance.
+          "disaster": a comedic, non-lethal, highly embarrassing future setback or accident.
+          "destiny": a grandiose but ultimately silly ultimate life outcome.
+          
+          Avoid plain text introduction, write ONLY the raw JSON block without markdown formatting or code blocks.`;
+
+          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }]
+            })
+          });
+
+          if (!response.ok) throw new Error("API call failed");
+
+          const data = await response.json();
+          const textResponse = data.contents[0].parts[0].text;
+          const cleanJsonStr = textResponse.replace(/```json/g, '').replace(/```/g, '').trim();
+          const aiData = JSON.parse(cleanJsonStr);
+
+          career = aiData.career;
+          pet = aiData.pet;
+          enemy = aiData.enemy;
+          disaster = aiData.disaster;
+          destiny = aiData.destiny;
+
+        } catch (err) {
+          console.error("Gemini API error, falling back to local dataset:", err);
+          career = generateConsistentFortune(name, age, resolvedCountry, 'careers');
+          pet = generateConsistentFortune(name, age, resolvedCountry, 'pets');
+          enemy = generateConsistentFortune(name, age, resolvedCountry, 'enemies');
+          disaster = generateConsistentFortune(name, age, resolvedCountry, 'disasters');
+          destiny = generateConsistentFortune(name, age, resolvedCountry, 'destinies');
+        }
+      } else {
+        career = generateConsistentFortune(name, age, resolvedCountry, 'careers');
+        pet = generateConsistentFortune(name, age, resolvedCountry, 'pets');
+        enemy = generateConsistentFortune(name, age, resolvedCountry, 'enemies');
+        disaster = generateConsistentFortune(name, age, resolvedCountry, 'disasters');
+        destiny = generateConsistentFortune(name, age, resolvedCountry, 'destinies');
+
+        if (countryCode === 'other' && customRealm) {
+          const replacer = (text) => text.replace(/\[Country\]/gi, customRealm);
+          career = replacer(career);
+          pet = replacer(pet);
+          enemy = replacer(enemy);
+          disaster = replacer(disaster);
+          destiny = replacer(destiny);
+        }
+      }
+
+      currentPredictions = { career, pet, enemy, disaster, destiny, morality: "Neutral" };
+
+      setTimeout(() => {
+        clearInterval(loaderInterval);
+        clearInterval(chantTextInterval);
+        clearInterval(lightningInterval);
+        clearInterval(bgSparkInterval);
+        
+        // De-intensify prediction music
+        isPredictingMusic = false;
+        
+        // Clear Morality Meter intervals
+        clearInterval(moralitySweepInterval);
+        clearInterval(moralitySparkInterval);
+        
+        const moralityContainer = document.getElementById('morality-container');
+        const moralitySweeper = document.getElementById('morality-sweeper');
+        const moralityPointer = document.getElementById('morality-pointer');
+        const moralityLabel = document.getElementById('morality-label');
+        
+        if (moralityContainer) moralityContainer.classList.remove('morality-glow-active');
+        if (moralitySweeper) moralitySweeper.classList.add('hidden');
+        
+        // Calculate deterministic Morality Score
+        const moralityInputStr = `${name.toLowerCase()}-${age}-alignment`;
+        let moralityHash = 0;
+        for (let i = 0; i < moralityInputStr.length; i++) {
+          moralityHash = moralityInputStr.charCodeAt(i) + ((moralityHash << 5) - moralityHash);
+        }
+        const moralityScore = Math.abs(moralityHash) % 101; // 0 to 100
+        const alignmentLabel = getAlignmentLabel(moralityScore, moralityHash);
+        
+        if (currentPredictions) {
+          currentPredictions.morality = alignmentLabel;
+        }
+        
+        if (moralityPointer) {
+          moralityPointer.style.transition = 'left 2s cubic-bezier(0.25, 1, 0.5, 1)';
+          moralityPointer.style.left = `${moralityScore}%`;
+        }
+        if (moralityLabel) {
+          moralityLabel.textContent = alignmentLabel.toUpperCase();
+        }
+
+        // Spawn beautiful burst of sparks at final location!
+        setTimeout(() => {
+          if (moralityContainer && moralityPointer) {
+            const containerRect = moralityContainer.getBoundingClientRect();
+            const pointerRect = moralityPointer.getBoundingClientRect();
+            const px = pointerRect.left - containerRect.left + pointerRect.width / 2;
+            const py = pointerRect.top - containerRect.top + pointerRect.height / 2;
+            const finalColor = moralityScore < 36 ? '#ef4444' : (moralityScore > 85 ? '#fbbf24' : '#a855f7');
+            
+            for (let i = 0; i < 15; i++) {
+              setTimeout(() => {
+                const spark = document.createElement('span');
+                spark.className = 'pixel-spark';
+                spark.style.left = `${px}px`;
+                spark.style.top = `${py}px`;
+                spark.style.backgroundColor = finalColor;
+                spark.style.boxShadow = `0 0 8px ${finalColor}`;
+                
+                const angle = (i / 15) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
+                const distance = Math.random() * 40 + 20;
+                const dx = Math.cos(angle) * distance;
+                const dy = Math.sin(angle) * distance - 10;
+                
+                moralityContainer.appendChild(spark);
+                
+                setTimeout(() => {
+                  spark.style.transform = `translate(${dx}px, ${dy}px) scale(0.6)`;
+                  spark.style.transition = 'transform 1.2s steps(5), opacity 1.2s steps(3)';
+                  spark.style.opacity = '0';
+                }, 30);
+                
+                setTimeout(() => { spark.remove(); }, 1200);
+              }, i * 20);
+            }
+            // Satisfying success ding
+            playMysticalBeep(moralityScore < 36 ? 196.00 : (moralityScore > 85 ? 587.33 : 392.00), 'square', 0.5, 0.03);
+          }
+        }, 2050);
+
+        // Hide and reset magical background overlays
+        if (magicBg) {
+          magicBg.classList.add('opacity-0');
+          magicBg.classList.remove('opacity-100');
+        }
+
+        stopPredictingSound();
+        playSpookySweeep();
+
+        // Final screen flash on reveal!
+        triggerDramaticFlash();
+
+        document.getElementById('accuracy-display').textContent = `ACCURACY: ${finalAccuracy.toUpperCase()}`;
+        document.getElementById('career-display').textContent = career;
+        document.getElementById('pet-display').textContent = pet;
+        document.getElementById('enemy-display').textContent = enemy;
+        document.getElementById('disaster-display').textContent = disaster;
+        document.getElementById('destiny-display').textContent = destiny;
+
+        ballElement.classList.remove('predicting');
+        document.getElementById('crystal-ball-interior').innerHTML = '<i data-lucide="eye" class="w-14 h-14 text-purple-200/40 animate-pulse"></i>';
+        lucide.createIcons();
+
+        updateWizardExpression('results');
+
+        // 50% chance to speak a country-specific reveal exclamation, otherwise speak generic reveal
+        const useCountryReveal = Math.random() > 0.5;
+        if (useCountryReveal && REVEAL_COUNTRY_COMMENTS[resolvedCountry]) {
+          setWizardDialogue(REVEAL_COUNTRY_COMMENTS[resolvedCountry].toUpperCase());
+        } else {
+          const revealIdx = Math.floor(Math.random() * DIALOGUE_REVEAL.length);
+          setWizardDialogue(DIALOGUE_REVEAL[revealIdx].toUpperCase());
+        }
+
+        loadingCard.classList.add('hidden');
+        resultCard.classList.remove('hidden');
+      }, 3000);
+    });
+
+    document.getElementById('btn-again').addEventListener('click', function () {
+      playMysticalBeep(293.66, 'square', 0.3, 0.05);
+      formElement.reset();
+      customCountryWrapper.classList.add('hidden');
+      customCountryInput.removeAttribute('required');
+
+      updateWizardExpression('idle');
+      setWizardDialogue("\"WHO GOES THERE? ENTER THY DATA AND I SHALL DIVINE THY FATE!\"");
+
+      // Reset Morality Meter
+      const moralityPointer = document.getElementById('morality-pointer');
+      const moralityLabel = document.getElementById('morality-label');
+      if (moralityPointer) {
+        moralityPointer.style.transition = 'none';
+        moralityPointer.style.left = '50%';
+      }
+      if (moralityLabel) {
+        moralityLabel.textContent = 'Aligning souls...';
+      }
+
+      resultCard.classList.add('hidden');
+      inputCard.classList.remove('hidden');
+
+      const orbPrompt = document.getElementById('orb-prompt');
+      if (orbPrompt) orbPrompt.classList.remove('opacity-0');
+    });
+
+    document.getElementById('btn-copy').addEventListener('click', function () {
+      if (!currentPredictions) return;
+      const moralityStr = currentPredictions.morality ? ` | Alignment: ${currentPredictions.morality}` : '';
+      const text = `Behold my cosmic wizard destiny! Career: ${currentPredictions.career} | Companion: ${currentPredictions.pet} | Nemesis: ${currentPredictions.enemy}${moralityStr}. Predict yours here!`;
+      navigator.clipboard.writeText(text);
+      playMysticalBeep(440, 'square', 0.2, 0.05);
+      alert("Scroll of Fate copied to magical clipboard!");
+    });
+
+    // Mortal Name Input Validation, Sparkle Generator, and Fantasy Warning Message
+    const nameInputEl = document.getElementById('name');
+    const nameWarningEl = document.getElementById('name-warning');
+
+    function spawnNameInputSpark() {
+      const container = document.getElementById('name-sparks-container');
+      if (!container) return;
+
+      const spark = document.createElement('span');
+      spark.className = 'pixel-spark';
+
+      const x = Math.random() * container.clientWidth;
+      const y = Math.random() * container.clientHeight;
+
+      const colors = ['#f59e0b', '#a855f7', '#06b6d4'];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+
+      spark.style.left = `${x}px`;
+      spark.style.top = `${y}px`;
+      spark.style.backgroundColor = color;
+      spark.style.boxShadow = `0 0 6px ${color}`;
+
+      const leftSpeed = (Math.random() - 0.5) * 30;
+      const topSpeed = -(Math.random() * 20 + 10);
+
+      container.appendChild(spark);
+
+      setTimeout(() => {
+        spark.style.transform = `translate(${leftSpeed}px, ${topSpeed}px)`;
+        spark.style.transition = 'transform 1.2s steps(5), opacity 1.2s steps(3)';
+        spark.style.opacity = '0';
+      }, 30);
+
+      setTimeout(() => { spark.remove(); }, 1200);
+    }
+
+    if (nameInputEl) {
+      nameInputEl.addEventListener('input', function () {
+        const originalValue = nameInputEl.value;
+
+        // Remove numbers and special characters to allow only letters, spaces, hyphens, and apostrophes
+        const cleanValue = originalValue.replace(/[0-9]/g, '').replace(/[^a-zA-Z\s\-'\u00C0-\u017F]/g, '');
+
+        if (originalValue !== cleanValue) {
+          nameInputEl.value = cleanValue;
+
+          if (nameWarningEl) {
+            nameWarningEl.classList.remove('opacity-0');
+            nameWarningEl.classList.add('opacity-100');
+
+            // Short warning sound
+            playMysticalBeep(220, 'triangle', 0.15, 0.02);
+
+            // Auto hide warning
+            setTimeout(() => {
+              nameWarningEl.classList.add('opacity-0');
+              nameWarningEl.classList.remove('opacity-100');
+            }, 1600);
+          }
+        } else if (cleanValue.length > 0) {
+          // Spawn typing magic sparkles on valid input!
+          spawnNameInputSpark();
+          if (Math.random() > 0.5) {
+            setTimeout(() => spawnNameInputSpark(), 85);
+          }
+          
+          // Trigger hidden easter egg once exactly 'Ivan' is typed
+          if (cleanValue.trim() === 'Ivan' && !hasIvanTriggered) {
+            hasIvanTriggered = true;
+            triggerIvanEasterEgg();
+          }
+        }
+      });
+    }
+
+    // Humorous Morality Alignment Meter Datasets and Spark Engine
+    // Humorous Morality Alignment Meter Datasets and Spark Engine
+    let hasIvanTriggered = false;
+
+    function playHeavenlyChoir() {
+      if (!isSoundOn || !audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const frequencies = [349.23, 440.00, 523.25, 698.46]; // F Major Chord
+      const now = audioCtx.currentTime;
+      
+      frequencies.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        
+        osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        
+        // Detuning vibrato
+        const vibrato = audioCtx.createOscillator();
+        const vibratoGain = audioCtx.createGain();
+        vibrato.frequency.value = 6;
+        vibratoGain.gain.value = freq * 0.015;
+        
+        vibrato.connect(vibratoGain);
+        vibratoGain.connect(osc.frequency);
+        
+        gainNode.gain.setValueAtTime(0, now);
+        gainNode.gain.linearRampToValueAtTime(0.02, now + 0.15);
+        gainNode.gain.setValueAtTime(0.02, now + 0.45);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+        
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        
+        vibrato.start(now);
+        osc.start(now);
+        
+        vibrato.stop(now + 1.8);
+        osc.stop(now + 1.8);
+      });
+    }
+
+    function spawnAngelicSpark() {
+      const compartment = document.querySelector('.w-5\\/12');
+      if (!compartment) return;
+
+      const spark = document.createElement('span');
+      spark.className = 'pixel-spark';
+      spark.style.backgroundColor = '#fde047';
+      spark.style.boxShadow = '0 0 8px #fde047';
+      
+      const width = compartment.clientWidth;
+      const x = Math.random() * width;
+      const y = compartment.clientHeight - 40;
+      
+      spark.style.left = `${x}px`;
+      spark.style.top = `${y}px`;
+      
+      const leftDrift = (Math.random() - 0.5) * 60;
+      const upwardSpeed = -(Math.random() * 80 + 120);
+      
+      compartment.appendChild(spark);
+      
+      setTimeout(() => {
+        spark.style.transform = `translate(${leftDrift}px, ${upwardSpeed}px) scale(1.3)`;
+        spark.style.transition = 'transform 2.5s steps(8), opacity 2.5s steps(3)';
+        spark.style.opacity = '0';
+      }, 40);
+      
+      setTimeout(() => { spark.remove(); }, 2500);
+    }
+
+    function triggerIvanEasterEgg() {
+      playHeavenlyChoir();
+      
+      const holyGlow = document.getElementById('holy-wizard-glow');
+      const crystalBall = document.getElementById('crystal-ball');
+      const speech = document.getElementById('wizard-speech');
+      
+      if (holyGlow) {
+        holyGlow.style.opacity = '1';
+        setTimeout(() => {
+          holyGlow.style.opacity = '0';
+        }, 3000);
+      }
+      
+      if (crystalBall) {
+        crystalBall.classList.add('holy-aura-active');
+        setTimeout(() => {
+          crystalBall.classList.remove('holy-aura-active');
+        }, 3000);
+      }
+      
+      let sparkCount = 0;
+      const sparkInterval = setInterval(() => {
+        spawnAngelicSpark();
+        sparkCount++;
+        if (sparkCount >= 30) {
+          clearInterval(sparkInterval);
+        }
+      }, 80);
+      
+      const origLeftHand = leftHand.getAttribute('transform');
+      const origRightHand = rightHand.getAttribute('transform');
+      const origHat = hatGroup.getAttribute('transform');
+      const origBeard = beardGroup.getAttribute('transform');
+      
+      leftHand.setAttribute('transform', 'translate(12px, -72px)');
+      rightHand.setAttribute('transform', 'translate(-12px, -72px)');
+      hatGroup.setAttribute('transform', 'translate(0, -8px) rotate(-1deg)');
+      beardGroup.setAttribute('transform', 'translate(0, -3px)');
+      wizardSprite.classList.remove('pixel-float');
+      wizardSprite.classList.add('pixel-shake');
+      
+      const originalDialogue = speech.textContent;
+      speech.innerHTML = '<span class="text-yellow-400 animate-pulse text-shadow-yellow font-black">"THE CHOSEN ONE HAS ARRIVED"</span>';
+      
+      triggerDramaticFlash();
+      
+      setTimeout(() => {
+        leftHand.setAttribute('transform', origLeftHand || 'translate(0,0)');
+        rightHand.setAttribute('transform', origRightHand || 'translate(0,0)');
+        hatGroup.setAttribute('transform', origHat || 'translate(0,0) rotate(0)');
+        beardGroup.setAttribute('transform', origBeard || 'translate(0,0)');
+        wizardSprite.classList.remove('pixel-shake');
+        wizardSprite.classList.add('pixel-float');
+        
+        speech.textContent = originalDialogue;
+      }, 3000);
+    }
+
+    const MORALITY_CATEGORIES = [
+      { range: [0, 15], options: ["95% Chaotic Evil", "99% Pure Evil", "Certified Goblin Energy", "Tavern Menace"] },
+      { range: [16, 35], options: ["82% Chaotic Evil", "Certified Goblin Energy", "Mischievous Trickster", "Slightly Greasy Gremlin", "Agent of Absolute Chaos"] },
+      { range: [36, 60], options: ["50% True Neutral", "True Neutral NPC", "Just Here for the XP", "Aggressively Ordinary", "Mildly Suspicious Neutral"] },
+      { range: [61, 85], options: ["Mildly Heroic", "Chaotic Good Samaritan", "Tavern Peacekeeper", "Accidental Saint", "Accidental Philanthropist"] },
+      { range: [86, 100], options: ["Suspiciously Pure", "Too Kind for This Realm", "100% Certified Angelic", "Sovereign of Fluffy Vibes"] }
+    ];
+
+    function getAlignmentLabel(score, hash) {
+      const category = MORALITY_CATEGORIES.find(item => score >= item.range[0] && score <= item.range[1]);
+      const options = category ? category.options : ["Unpredictable Entity"];
+      const idx = Math.abs(hash >> 3) % options.length;
+      return options[idx];
+    }
+
+    function createMoralitySpark(color) {
+      const container = document.getElementById('morality-container');
+      if (!container) return;
+      
+      const spark = document.createElement('span');
+      spark.className = 'pixel-spark';
+      const actualColor = color || (Math.random() > 0.5 ? '#f59e0b' : '#a855f7');
+      
+      const bar = document.getElementById('morality-bar');
+      const barRect = bar.getBoundingClientRect();
+      const containerRect = container.getBoundingClientRect();
+      
+      const x = barRect.left - containerRect.left + Math.random() * barRect.width;
+      const y = barRect.top - containerRect.top + Math.random() * barRect.height;
+      
+      spark.style.left = `${x}px`;
+      spark.style.top = `${y}px`;
+      spark.style.backgroundColor = actualColor;
+      spark.style.boxShadow = `0 0 6px ${actualColor}`;
+      
+      const leftSpeed = (Math.random() - 0.5) * 40;
+      const topSpeed = -(Math.random() * 30 + 10);
+      
+      container.appendChild(spark);
+      
+      setTimeout(() => {
+        spark.style.transform = `translate(${leftSpeed}px, ${topSpeed}px)`;
+        spark.style.transition = 'transform 1.4s steps(6), opacity 1.4s steps(3)';
+        spark.style.opacity = '0';
+      }, 40);
+      
+      setTimeout(() => { spark.remove(); }, 1400);
+    }
+
+    // Dynamic Pupil Mouse Tracking Engine
+    let mouseTimeout;
+    window.addEventListener('mousemove', function (e) {
+      // If we are currently predicting (loadingCard visible), don't track mouse - eyes are focused on ball!
+      if (!loadingCard.classList.contains('hidden')) {
+        return;
+      }
+
+      const rect = wizardSvg.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      // Bounding calculation of eyes center
+      const eyeCenterX = rect.left + rect.width * 0.5;
+      const eyeCenterY = rect.top + rect.height * 0.45;
+
+      const dx = e.clientX - eyeCenterX;
+      const dy = e.clientY - eyeCenterY;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+
+      // Dynamic scaling: cap the movement to look subtle and natural
+      const maxDist = 400; // max threshold
+      const scale = Math.min(distance / maxDist, 1.0);
+
+      const angle = Math.atan2(dy, dx);
+
+      // Horizontal range (-3 to +3), Vertical range (-2 to +2)
+      const offsetX = Math.cos(angle) * 3 * scale;
+      const offsetY = Math.sin(angle) * 2 * scale;
+
+      // Get target base position depending on state
+      let baseLeftX = 86;
+      let baseRightX = 110;
+      let baseY = 88;
+
+      if (!resultCard.classList.contains('hidden')) {
+        baseY = 87; // result state baseline
+      }
+
+      leftPupil.setAttribute('x', (baseLeftX + offsetX).toFixed(1));
+      leftPupil.setAttribute('y', (baseY + offsetY).toFixed(1));
+      rightPupil.setAttribute('x', (baseRightX + offsetX).toFixed(1));
+      rightPupil.setAttribute('y', (baseY + offsetY).toFixed(1));
+
+      // Smooth return to center when mouse stops moving
+      clearTimeout(mouseTimeout);
+      mouseTimeout = setTimeout(() => {
+        if (!resultCard.classList.contains('hidden')) {
+          leftPupil.setAttribute('x', '86'); leftPupil.setAttribute('y', '87');
+          rightPupil.setAttribute('x', '110'); rightPupil.setAttribute('y', '87');
+        } else {
+          leftPupil.setAttribute('x', '86'); leftPupil.setAttribute('y', '88');
+          rightPupil.setAttribute('x', '110'); rightPupil.setAttribute('y', '88');
+        }
+      }, 1000);
+    });
+
+    // Humorous Random Blinking Loop
+    function setupOccasionalBlink() {
+      const nextBlink = Math.random() * 5000 + 2000; // blink every 2 to 7 seconds
+      setTimeout(() => {
+        // If predicting, don't blink (staring intensely!)
+        if (loadingCard.classList.contains('hidden')) {
+          blinkWizardEyes();
+        }
+        setupOccasionalBlink();
+      }, nextBlink);
+    }
+    // Crystal Ball Interactive Hover Light & Spark Trickle Engine
+    let hoverSparkInterval = null;
+    const cbContainer = document.querySelector('.crystal-ball-container');
+
+    if (cbContainer) {
+      cbContainer.addEventListener('mouseenter', () => {
+        // Skip hover spark burst if currently in predicting mode
+        if (ballElement.classList.contains('predicting')) return;
+
+        wizardSprite.classList.add('ball-hovered');
+
+        // Spawn immediate interactive burst of 3 sparks
+        const rect = ballElement.getBoundingClientRect();
+        for (let i = 0; i < 3; i++) {
+          createPixelSpark(rect.left + rect.width / 2 + (Math.random() - 0.5) * 30, rect.top + rect.height / 2 + (Math.random() - 0.5) * 30);
+        }
+
+        // Subtle regular spark trickle while hovering
+        hoverSparkInterval = setInterval(() => {
+          if (ballElement.classList.contains('predicting')) {
+            clearInterval(hoverSparkInterval);
+            hoverSparkInterval = null;
+            return;
+          }
+          const r = ballElement.getBoundingClientRect();
+          createPixelSpark(r.left + r.width / 2 + (Math.random() - 0.5) * 40, r.top + r.height / 2 + (Math.random() - 0.5) * 40);
+        }, 320);
+      });
+
+      cbContainer.addEventListener('mouseleave', () => {
+        wizardSprite.classList.remove('ball-hovered');
+        if (hoverSparkInterval) {
+          clearInterval(hoverSparkInterval);
+          hoverSparkInterval = null;
+        }
+      });
+    }
+
+    setTimeout(() => {
+      lucide.createIcons();
+    }, 100);
+  </script>
+</body>
+
+</html>
